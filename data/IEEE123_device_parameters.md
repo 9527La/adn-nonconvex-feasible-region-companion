@@ -1,54 +1,54 @@
-# IEEE 123 源荷及调节设备参数
+# IEEE 123-Bus Source, Load, and Control Device Parameters
 
-**当前算例：ieee123-pq-24h-v3-absolute-pv2x-ess1to1-gt3。** 本文档由所指定算例版本的 case.json 和 network_index.json 生成，供查阅和论文编写；数值计算以机器可读文件为准。术语遵循[术语使用规范](../../GLOSSARY.md)，符号与约束见[数学模型](../../01_研究思路与技术路线/IEEE123_配电网与设备数学模型.md)。基础馈线及负荷额定值来自公开 IEEE 123 OpenDSS 模型；新增设备、动作限制与日曲线是合成算例参数。
+**Case ID: `ieee123-pq-24h-v3-absolute-pv2x-ess1to1-gt3`.** Generated from `case.json` and `network_index.json` for reference; numerical calculations use the machine-readable JSON files in this directory. Base feeder data and nominal loads come from the public IEEE 123-bus OpenDSS model, while added DERs, switching limits, and daily profiles are synthetic test parameters.
 
-**容量基准。** 光伏逐台以此前含一台燃气轮机的主算例为基准，额定有功和逆变器容量翻倍，有显式无功限值者同比放大。储能合计额定充电功率、放电功率各与光伏合计额定有功相等；额定时长保持 4 h。保留 FL01、FL04、FL07 三台启停型可控负荷，基础负荷不变。新增 GT02 和 GT03 沿用 GT01 设备参数，接入母线分别为 18 和 76。详见[算例入口与输入配置](../README.md#主算例两阶段现行流程绝对端点法)。
+**Capacity Baseline.** Total ESS charging and discharging power ratings each match total rated PV active power, with a 4-h energy duration. Three on/off flexible loads (FL01, FL04, FL07) are included while base loads remain unchanged. Three identical gas turbines (GT01, GT02, GT03) connect at buses 47, 18, and 76, respectively.
 
-## 1. 统计口径与公共连接点
+## 1. Summary and Point of Common Coupling (PCC)
 
-单个公共连接点（PCC）位于母线 **150**，也是平衡节点，标称线电压 4.16 kV；PCC 三相额定容量上限为 **5000 kVA**。有效相电压范围为 **0.95–1.05 p.u.**。外送为正、受电为负；负荷表按正消耗列示。除分组投切电容器明确按相给值外，设备表中的容量和功率均为整台设备值。相号 1、2、3 对应 A、B、C；多相并联可调设备将总功率均分到它实际接入的各相，不将原始不平衡基础负荷强行均分。
+The single PCC is located at slack bus **150** with nominal line-to-line voltage 4.16 kV and three-phase apparent-power limit **5000 kVA**. Permissible phase voltages lie within **0.95–1.05 p.u.** Grid injection is positive and consumption is negative (the base-load table reports positive consumption). Except for per-phase shunt ratings, power and capacity entries are per-device totals. Phases 1, 2, and 3 correspond to A, B, and C; multi-phase controllable assets share total output equally across their connected phases.
 
-| 设备 | 数量 | 装机或名义参数汇总 |
+| Device Type | Count | Aggregate Rating Summary |
 | --- | --- | --- |
-| 连续调节光伏 | 8 | 1432 kW；1572 kVA |
-| 离散档位光伏 | 8 | 5080 kW；5868 kVA |
-| 储能装置 | 6 | 26048 kWh；充电 6512 kW；放电 6512 kW；7163.2 kVA |
-| 基础负荷 | 91 个对象 / 85 个母线 | 原始名义 3490 kW、1920 kvar |
-| 启停型可控负荷 | 3 | 额定总消耗 2250 kW、465 kvar |
-| 燃气轮机 | 3 | 合计额定有功上限 1050 kW；1200 kVA |
-| 分组投切电容器 | 4 | 最高档总标称无功 750 kvar |
-| 离散调压器 | 4 组 / 7 个控制通道 | 初始档位及研究档位见第 6 节 |
+| Continuous PV | 8 | 1432 kW; 1572 kVA |
+| Discrete-level PV | 8 | 5080 kW; 5868 kVA |
+| Energy Storage (ESS) | 6 | 26048 kWh; 6512 kW ch.; 6512 kW dis.; 7163.2 kVA |
+| Base Loads | 91 objects / 85 buses | Nominal 3490 kW, 1920 kvar |
+| On/off Flexible Loads (FL) | 3 | Total rated consumption 2250 kW, 465 kvar |
+| Gas Turbines (GT) | 3 | Total rated active cap 1050 kW; 1200 kVA |
+| Switched Shunt Capacitors | 4 | Max nominal total 750 kvar |
+| OLTC Regulators | 4 banks / 7 channels | See Section 6 for tap ranges |
 
-上述汇总是设备侧名义值，同列相加不代表设备可同时满额运行或 PCC 可用的调节能力。
+Summary entries are nominal device-side ratings and do not imply simultaneous full-rating feasibility or PCC flexibility.
 
-## 2. 光伏
+## 2. Photovoltaic (PV) Units
 
-连续调节光伏在零至当期可用有功之间连续调节；离散光伏的档位按当期可用有功的比例设定。两类光伏夜间均不提供无功，运行时受逆变器容量限制。
+Continuous PV units modulate smoothly between zero and slot-available active power; discrete-level PV outputs are preset fractions of slot-available active power. All PV units provide zero reactive power at night and obey inverter apparent-power limits.
 
-| 编号 | 类型 | 母线 | 相别 | 额定有功 / kW | 逆变器容量 / kVA | 有功档位 | 无功设备限值 / kvar |
+| ID | Type | Bus | Phases | Rated P (kW) | Inverter S (kVA) | Active Levels | Q Limit (kvar) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| PVC01 | 连续调节 | 18 | ABC | 128 | 140 | 连续 | 18.2 |
-| PVC02 | 连续调节 | 35 | ABC | 160 | 174 | 连续 | 22.62 |
-| PVC03 | 连续调节 | 51 | ABC | 190 | 210 | 连续 | 27.3 |
-| PVC04 | 连续调节 | 65 | ABC | 160 | 174 | 连续 | 22.62 |
-| PVC05 | 连续调节 | 76 | ABC | 254 | 280 | 连续 | 36.4 |
-| PVC06 | 连续调节 | 95 | ABC | 190 | 210 | 连续 | 27.3 |
-| PVC07 | 连续调节 | 105 | ABC | 160 | 174 | 连续 | 22.62 |
-| PVC08 | 连续调节 | 108 | ABC | 190 | 210 | 连续 | 27.3 |
-| PVD01 | 离散档位 | 25 | ABC | 2200 | 2574 | 0% / 100% | 仅容量约束 |
-| PVD02 | 离散档位 | 47 | ABC | 1800 | 2106 | 0% / 100% | 仅容量约束 |
-| PVD03 | 离散档位 | 60 | ABC | 360 | 396 | 0% / 50% / 100% | 51.48 |
-| PVD04 | 离散档位 | 72 | ABC | 240 | 264 | 0% / 50% / 100% | 34.32 |
-| PVD05 | 离散档位 | 83 | ABC | 300 | 330 | 0% / 50% / 100% | 42.9 |
-| PVD06 | 离散档位 | 88 | A | 60 | 66 | 0% / 50% / 100% | 8.58 |
-| PVD07 | 离散档位 | 90 | B | 60 | 66 | 0% / 50% / 100% | 8.58 |
-| PVD08 | 离散档位 | 92 | C | 60 | 66 | 0% / 50% / 100% | 8.58 |
+| PVC01 | Continuous | 18 | ABC | 128 | 140 | Continuous | 18.2 |
+| PVC02 | Continuous | 35 | ABC | 160 | 174 | Continuous | 22.62 |
+| PVC03 | Continuous | 51 | ABC | 190 | 210 | Continuous | 27.3 |
+| PVC04 | Continuous | 65 | ABC | 160 | 174 | Continuous | 22.62 |
+| PVC05 | Continuous | 76 | ABC | 254 | 280 | Continuous | 36.4 |
+| PVC06 | Continuous | 95 | ABC | 190 | 210 | Continuous | 27.3 |
+| PVC07 | Continuous | 105 | ABC | 160 | 174 | Continuous | 22.62 |
+| PVC08 | Continuous | 108 | ABC | 190 | 210 | Continuous | 27.3 |
+| PVD01 | Discrete | 25 | ABC | 2200 | 2574 | 0% / 100% | Capacity limit only |
+| PVD02 | Discrete | 47 | ABC | 1800 | 2106 | 0% / 100% | Capacity limit only |
+| PVD03 | Discrete | 60 | ABC | 360 | 396 | 0% / 50% / 100% | 51.48 |
+| PVD04 | Discrete | 72 | ABC | 240 | 264 | 0% / 50% / 100% | 34.32 |
+| PVD05 | Discrete | 83 | ABC | 300 | 330 | 0% / 50% / 100% | 42.9 |
+| PVD06 | Discrete | 88 | A | 60 | 66 | 0% / 50% / 100% | 8.58 |
+| PVD07 | Discrete | 90 | B | 60 | 66 | 0% / 50% / 100% | 8.58 |
+| PVD08 | Discrete | 92 | C | 60 | 66 | 0% / 50% / 100% | 8.58 |
 
-## 3. 分布式储能
+## 3. Energy Storage Systems (ESS)
 
-统一充、放电效率分别为 95%、95%。荷电状态（SOC）范围为 10%–90%，初始荷电状态为 50%；期末仍受上下限约束，不指定期末目标。全体储能在 SOC 上下限之间的能量变化跨度为 20838.4 kWh，不是从初始 SOC 可立即放电的电量。所有装置充放电互斥，有功和无功共用变流器容量。
+Charging and discharging efficiencies are both 95%. State of charge (SOC) ranges over 10%–90%, initialized at 50%; terminal SOC evolves freely within energy bounds. The total energy span between SOC limits is 20838.4 kWh. Charging and discharging are mutually exclusive, sharing converter apparent capacity with reactive power.
 
-| 编号 | 母线 | 相别 | 充电上限 / kW | 放电上限 / kW | 变流器容量 / kVA | 额定能量容量 / kWh | 初始能量 / kWh | 无功设备限值 / kvar |
+| ID | Bus | Phases | Charge Max (kW) | Discharge Max (kW) | Converter S (kVA) | Energy Rating (kWh) | Initial E (kWh) | Q Limit (kvar) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ESS01 | 18 | ABC | 1123 | 1123 | 1235.3 | 4492 | 2246 | 197.648 |
 | ESS02 | 47 | ABC | 898 | 898 | 987.8 | 3592 | 1796 | 158.048 |
@@ -57,144 +57,144 @@
 | ESS05 | 95 | ABC | 898 | 898 | 987.8 | 3592 | 1796 | 158.048 |
 | ESS06 | 108 | ABC | 1123 | 1123 | 1235.3 | 4492 | 2246 | 197.648 |
 
-## 4. 启停型可控负荷
+## 4. On/Off Flexible Loads (FL)
 
-开启时按表中额定值持续消耗，关闭时有功、无功均为零。窗口含首末时段；运行步数可分配到窗口内符合最小连续运行步数的区段。各设备独立调度。
+When ON, each load consumes its rated active and reactive power; when OFF, both are zero. Operating windows are inclusive of endpoints, and required runtime slots obey minimum uninterrupted duration limits.
 
-| 编号 | 母线 | 相别 | 开机有功 / kW | 开机无功 / kvar | 初始状态 | 运行窗口 | 总运行步数 | 最小连续运行步数 |
+| ID | Bus | Phases | Rated P (kW) | Rated Q (kvar) | Initial State | Window | Total Slots | Min. Run Slots |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| FL01 | 25 | ABC | 60 | 18 | 关 | 8–22 | 4 | 2 |
-| FL04 | 83 | ABC | 90 | 27 | 关 | 8–22 | 4 | 2 |
-| FL07 | 150r | ABC | 2100 | 420 | 关 | 3–6 | 2 | 2 |
+| FL01 | 25 | ABC | 60 | 18 | OFF | 8–22 | 4 | 2 |
+| FL04 | 83 | ABC | 90 | 27 | OFF | 8–22 | 4 | 2 |
+| FL07 | 150r | ABC | 2100 | 420 | OFF | 3–6 | 2 | 2 |
 
-## 5. 分组投切电容器
+## 5. Switched Shunt Capacitor Banks
 
-档位从 0 编号；表中为 1 p.u. 下每相标称无功，实际无功随各相电压幅值平方变化。三相组采用同一档位，动作次数按是否改变档位计，不按经过的档数计。
+Bank counts start at 0; listed values are nominal per-phase reactive injections at 1 p.u. voltage (actual injection scales with squared phase voltage). Three-phase banks switch together, and each slot with a bank-count change counts as one action.
 
-| 编号 | 原 DSS 对象 | 母线 | 相别 | 0/1/2 档每相无功 / kvar | 初始档 | 单步最大跨档数 | 全日最大动作次数 |
+| ID | DSS Object | Bus | Phases | Step 0/1/2 Q/phase (kvar) | Init. Step | Max Step Change | Daily Action Budget |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CB83 | c83 | 83 | ABC | 0 / 100 / 200 | 1 | 1 | 6 |
 | CB88 | c88a | 88 | A | 0 / 25 / 50 | 1 | 1 | 6 |
 | CB90 | c90b | 90 | B | 0 / 25 / 50 | 1 | 1 | 6 |
 | CB92 | c92c | 92 | C | 0 / 25 / 50 | 1 | 1 | 6 |
 
-## 6. 离散调压器
+## 6. OLTC Voltage Regulators
 
-原馈线四组调压器对应七个控制通道。每通道单步最多跨 2 档，全日最多动作 10 次；研究范围为初始档前后各 4 档与设备物理范围的交集。表中变比是受控绕组的标幺值；档位范围含首末整数档。150r 是调压器下游母线，不是平衡节点。
+The four feeder regulators expose seven control channels. Each channel allows at most 2 tap steps per hour and 10 actions per day over ±4 taps around the initial position intersected with physical limits. Bus 150r is the regulated downstream bus (not the slack bus).
 
-| 通道 | 原 DSS 变压器 | 上游 → 下游母线 | 相别 | 受控绕组 | 初始档 | 参考变比 / p.u. | 每档变比步长 / p.u. | 允许档位 |
+| Channel | DSS Transformer | From → To Bus | Phases | Winding | Init. Tap | Ref. Ratio (p.u.) | Tap Step (p.u.) | Admissible Taps |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| creg1a | reg1a | 150 → 150r | ABC 联动 | 2 | 6 | 1.0375 | 0.00625 | 2 至 10 |
-| creg2a | reg2a | 9 → 9r | A | 2 | 0 | 1 | 0.00625 | -4 至 4 |
-| creg3a | reg3a | 25 → 25r | A | 2 | 2 | 1.0125 | 0.00625 | -2 至 6 |
-| creg3c | reg3c | 25 → 25r | C | 2 | 0 | 1 | 0.00625 | -4 至 4 |
-| creg4a | reg4a | 160 → 160r | A | 2 | 10 | 1.0625 | 0.00625 | 6 至 14 |
-| creg4b | reg4b | 160 → 160r | B | 2 | 4 | 1.025 | 0.00625 | 0 至 8 |
-| creg4c | reg4c | 160 → 160r | C | 2 | 6 | 1.0375 | 0.00625 | 2 至 10 |
+| creg1a | reg1a | 150 → 150r | ABC Gang | 2 | 6 | 1.0375 | 0.00625 | 2  to  10 |
+| creg2a | reg2a | 9 → 9r | A | 2 | 0 | 1 | 0.00625 | -4  to  4 |
+| creg3a | reg3a | 25 → 25r | A | 2 | 2 | 1.0125 | 0.00625 | -2  to  6 |
+| creg3c | reg3c | 25 → 25r | C | 2 | 0 | 1 | 0.00625 | -4  to  4 |
+| creg4a | reg4a | 160 → 160r | A | 2 | 10 | 1.0625 | 0.00625 | 6  to  14 |
+| creg4b | reg4b | 160 → 160r | B | 2 | 4 | 1.025 | 0.00625 | 0  to  8 |
+| creg4c | reg4c | 160 → 160r | C | 2 | 6 | 1.0375 | 0.00625 | 2  to  10 |
 
-## 7. 基础负荷：原生对象逐项参数
+## 7. Base Loads (Native OpenDSS Objects)
 
-采用原始名义铭牌参数；将每个对象的有功、无功统一乘基础负荷峰值系数 0.64 及下节日曲线。名义电压为原 DSS 对象字段值，按其接线方式和相数解释，不是统一的相电压基准。模型 1 为恒功率、2 为恒阻抗、5 为恒电流幅值，如超出原模型电压适用范围则由 OpenDSS 按其模型处理。
+Nominal nameplate values are scaled by peak factor 0.64 and the hourly load multiplier in Section 8. DSS models: 1 = constant power, 2 = constant impedance, 5 = constant current magnitude.
 
-| 负荷对象 | 母线.端子 | 相数 | 接线方式 | DSS 模型 | 名义电压 / kV | 原始名义有功 / kW | 原始名义无功 / kvar |
+| Load ID | Bus.Terminal | Phases | Connection | DSS Model | Nominal kV | Nominal P (kW) | Nominal Q (kvar) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| s1a | 1.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s2b | 2.2 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s4c | 4.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s5c | 5.3 | 1 | 星形 | 5 | 2.4 | 20 | 10 |
-| s6c | 6.3 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s7a | 7.1 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s9a | 9.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s10a | 10.1 | 1 | 星形 | 5 | 2.4 | 20 | 10 |
-| s11a | 11.1 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s12b | 12.2 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s16c | 16.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s17c | 17.3 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s19a | 19.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s20a | 20.1 | 1 | 星形 | 5 | 2.4 | 40 | 20 |
-| s22b | 22.2 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s24c | 24.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s28a | 28.1 | 1 | 星形 | 5 | 2.4 | 40 | 20 |
-| s29a | 29.1 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s30c | 30.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s31c | 31.3 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s32c | 32.3 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s33a | 33.1 | 1 | 星形 | 5 | 2.4 | 40 | 20 |
-| s34c | 34.3 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s35a | 35.1.2 | 1 | 三角形 | 1 | 4.16 | 40 | 20 |
-| s37a | 37.1 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s38b | 38.2 | 1 | 星形 | 5 | 2.4 | 20 | 10 |
-| s39b | 39.2 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s41c | 41.3 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s42a | 42.1 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s43b | 43.2 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s45a | 45.1 | 1 | 星形 | 5 | 2.4 | 20 | 10 |
-| s46a | 46.1 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s47 | 47 | 3 | 星形 | 5 | 4.16 | 105 | 75 |
-| s48 | 48 | 3 | 星形 | 2 | 4.16 | 210 | 150 |
-| s49a | 49.1 | 1 | 星形 | 1 | 2.4 | 35 | 25 |
-| s49b | 49.2 | 1 | 星形 | 1 | 2.4 | 70 | 50 |
-| s49c | 49.3 | 1 | 星形 | 1 | 2.4 | 35 | 20 |
-| s50c | 50.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s51a | 51.1 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s52a | 52.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s53a | 53.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s55a | 55.1 | 1 | 星形 | 2 | 2.4 | 20 | 10 |
-| s56b | 56.2 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s58b | 58.2 | 1 | 星形 | 5 | 2.4 | 20 | 10 |
-| s59b | 59.2 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s60a | 60.1 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s62c | 62.3 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s63a | 63.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s64b | 64.2 | 1 | 星形 | 5 | 2.4 | 75 | 35 |
-| s65a | 65.1.2 | 1 | 三角形 | 2 | 4.16 | 35 | 25 |
-| s65b | 65.2.3 | 1 | 三角形 | 2 | 4.16 | 35 | 25 |
-| s65c | 65.3.1 | 1 | 三角形 | 2 | 4.16 | 70 | 50 |
-| s66c | 66.3 | 1 | 星形 | 1 | 2.4 | 75 | 35 |
-| s68a | 68.1 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s69a | 69.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s70a | 70.1 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s71a | 71.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s73c | 73.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s74c | 74.3 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s75c | 75.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s76a | 76.1.2 | 1 | 三角形 | 5 | 4.16 | 105 | 80 |
-| s76b | 76.2.3 | 1 | 三角形 | 5 | 4.16 | 70 | 50 |
-| s76c | 76.3.1 | 1 | 三角形 | 5 | 4.16 | 70 | 50 |
-| s77b | 77.2 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s79a | 79.1 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s80b | 80.2 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s82a | 82.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s83c | 83.3 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s84c | 84.3 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s85c | 85.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s86b | 86.2 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s87b | 87.2 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s88a | 88.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s90b | 90.2 | 1 | 星形 | 5 | 2.4 | 40 | 20 |
-| s92c | 92.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s94a | 94.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s95b | 95.2 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s96b | 96.2 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s98a | 98.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s99b | 99.2 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s100c | 100.3 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s102c | 102.3 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s103c | 103.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s104c | 104.3 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s106b | 106.2 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s107b | 107.2 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s109a | 109.1 | 1 | 星形 | 1 | 2.4 | 40 | 20 |
-| s111a | 111.1 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
-| s112a | 112.1 | 1 | 星形 | 5 | 2.4 | 20 | 10 |
-| s113a | 113.1 | 1 | 星形 | 2 | 2.4 | 40 | 20 |
-| s114a | 114.1 | 1 | 星形 | 1 | 2.4 | 20 | 10 |
+| s1a | 1.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s2b | 2.2 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s4c | 4.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s5c | 5.3 | 1 | Wye | 5 | 2.4 | 20 | 10 |
+| s6c | 6.3 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s7a | 7.1 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s9a | 9.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s10a | 10.1 | 1 | Wye | 5 | 2.4 | 20 | 10 |
+| s11a | 11.1 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s12b | 12.2 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s16c | 16.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s17c | 17.3 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s19a | 19.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s20a | 20.1 | 1 | Wye | 5 | 2.4 | 40 | 20 |
+| s22b | 22.2 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s24c | 24.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s28a | 28.1 | 1 | Wye | 5 | 2.4 | 40 | 20 |
+| s29a | 29.1 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s30c | 30.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s31c | 31.3 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s32c | 32.3 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s33a | 33.1 | 1 | Wye | 5 | 2.4 | 40 | 20 |
+| s34c | 34.3 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s35a | 35.1.2 | 1 | Delta | 1 | 4.16 | 40 | 20 |
+| s37a | 37.1 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s38b | 38.2 | 1 | Wye | 5 | 2.4 | 20 | 10 |
+| s39b | 39.2 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s41c | 41.3 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s42a | 42.1 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s43b | 43.2 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s45a | 45.1 | 1 | Wye | 5 | 2.4 | 20 | 10 |
+| s46a | 46.1 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s47 | 47 | 3 | Wye | 5 | 4.16 | 105 | 75 |
+| s48 | 48 | 3 | Wye | 2 | 4.16 | 210 | 150 |
+| s49a | 49.1 | 1 | Wye | 1 | 2.4 | 35 | 25 |
+| s49b | 49.2 | 1 | Wye | 1 | 2.4 | 70 | 50 |
+| s49c | 49.3 | 1 | Wye | 1 | 2.4 | 35 | 20 |
+| s50c | 50.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s51a | 51.1 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s52a | 52.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s53a | 53.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s55a | 55.1 | 1 | Wye | 2 | 2.4 | 20 | 10 |
+| s56b | 56.2 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s58b | 58.2 | 1 | Wye | 5 | 2.4 | 20 | 10 |
+| s59b | 59.2 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s60a | 60.1 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s62c | 62.3 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s63a | 63.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s64b | 64.2 | 1 | Wye | 5 | 2.4 | 75 | 35 |
+| s65a | 65.1.2 | 1 | Delta | 2 | 4.16 | 35 | 25 |
+| s65b | 65.2.3 | 1 | Delta | 2 | 4.16 | 35 | 25 |
+| s65c | 65.3.1 | 1 | Delta | 2 | 4.16 | 70 | 50 |
+| s66c | 66.3 | 1 | Wye | 1 | 2.4 | 75 | 35 |
+| s68a | 68.1 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s69a | 69.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s70a | 70.1 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s71a | 71.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s73c | 73.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s74c | 74.3 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s75c | 75.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s76a | 76.1.2 | 1 | Delta | 5 | 4.16 | 105 | 80 |
+| s76b | 76.2.3 | 1 | Delta | 5 | 4.16 | 70 | 50 |
+| s76c | 76.3.1 | 1 | Delta | 5 | 4.16 | 70 | 50 |
+| s77b | 77.2 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s79a | 79.1 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s80b | 80.2 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s82a | 82.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s83c | 83.3 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s84c | 84.3 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s85c | 85.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s86b | 86.2 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s87b | 87.2 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s88a | 88.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s90b | 90.2 | 1 | Wye | 5 | 2.4 | 40 | 20 |
+| s92c | 92.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s94a | 94.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s95b | 95.2 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s96b | 96.2 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s98a | 98.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s99b | 99.2 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s100c | 100.3 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s102c | 102.3 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s103c | 103.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s104c | 104.3 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s106b | 106.2 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s107b | 107.2 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s109a | 109.1 | 1 | Wye | 1 | 2.4 | 40 | 20 |
+| s111a | 111.1 | 1 | Wye | 1 | 2.4 | 20 | 10 |
+| s112a | 112.1 | 1 | Wye | 5 | 2.4 | 20 | 10 |
+| s113a | 113.1 | 1 | Wye | 2 | 2.4 | 40 | 20 |
+| s114a | 114.1 | 1 | Wye | 1 | 2.4 | 20 | 10 |
 
-## 8. 逐时输入
+## 8. Hourly Load and PV Profiles
 
-固定 24 个时段，步长 1 h，时段 1 自 00:00 开始。基础负荷有效倍率 = 峰值系数 × 日曲线；光伏可用有功 = 额定有功 × 光伏可用倍率。各版本的逐设备 24 时段输入保存在相应算例目录的 hourly_source_load.json。储能充放电、调压与投切档位、可控负荷启停是调度变量，不应以验证轨迹替代模型参数。
+24 hourly periods starting at 00:00 (period 1). Effective load factor = 0.64 × daily curve multiplier; available PV active power = rated P × PV availability factor. Full per-device series are in `hourly_source_load.json`.
 
-| 时段 | 负荷日曲线倍率 | 基础负荷有效倍率 | 基础负荷名义合计有功 / kW | 基础负荷名义合计无功 / kvar | 光伏可用倍率 |
+| Period | Load Curve Factor | Effective Load Factor | Total Base P (kW) | Total Base Q (kvar) | PV Avail. Factor |
 | --- | --- | --- | --- | --- | --- |
 | 1 | 0.72 | 0.4608 | 1608.192 | 884.736 | 0 |
 | 2 | 0.69 | 0.4416 | 1541.184 | 847.872 | 0 |
@@ -221,68 +221,68 @@
 | 23 | 0.82 | 0.5248 | 1831.552 | 1007.616 | 0 |
 | 24 | 0.76 | 0.4864 | 1697.536 | 933.888 | 0 |
 
-## 9. 燃气轮机
+## 9. Gas Turbines (GT)
 
-燃气轮机允许启停，开机时受最小技术出力、无功和容量限制，以及跨时段爬坡和最小开停机时间约束。
+Each GT supports on/off commitment with technical active bounds, reactive and apparent-power limits, regular/start-up/shut-down ramping, and minimum up/down times.
 
-| 编号 | 母线 | 相别 | 开机有功范围 / kW | 视在容量 / kVA | 无功幅值上限 / kvar | 上/下爬坡 / kW/h | 启动/停机上限 / kW | 最小开/停机 / 时段 | 初始状态 / 持续时段 |
+| ID | Bus | Phases | Online P Range (kW) | S Rating (kVA) | Q Limit (kvar) | Up/Down Ramp (kW/h) | SU/SD Limit (kW) | Min Up/Down (h) | Init. State/Dur. |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| GT01 | 47 | ABC | 120–350 | 400 | 140 | 125/125 | 160/160 | 2/2 | 停/2 |
-| GT02 | 18 | ABC | 120–350 | 400 | 140 | 125/125 | 160/160 | 2/2 | 停/2 |
-| GT03 | 76 | ABC | 120–350 | 400 | 140 | 125/125 | 160/160 | 2/2 | 停/2 |
+| GT01 | 47 | ABC | 120–350 | 400 | 140 | 125/125 | 160/160 | 2/2 | OFF/2 |
+| GT02 | 18 | ABC | 120–350 | 400 | 140 | 125/125 | 160/160 | 2/2 | OFF/2 |
+| GT03 | 76 | ABC | 120–350 | 400 | 140 | 125/125 | 160/160 | 2/2 | OFF/2 |
 
-## 10. 从主算例派生的压力算例
+## 10. Stress Variants Derived From the Main Case
 
-各压力变体仍使用本表的设备清单、接入节点、馈线、三相线性潮流、基础负荷及日照曲线。下表逐项列出不同于主算例的设备参数；未列字段继承主算例。三个变体均重新计算 24 时段。[试验设计与全日验证](主算例派生压力测试_全日.md)。
+Each stress variant inherits the feeder, network model, load/PV profiles, and unlisted device parameters from the main case. Only overridden parameters are listed below.
 
-### 连通凹陷｜[机器可读配置](../data/case/pressure_main_dent.json)
+### Dent Variant (`pressure_main_dent.json`)
 
-| 设备 | 母线 | 相别 | 压力变体参数（修改后） |
+| Device | Bus | Phases | Overridden Parameters |
 | --- | --- | --- | --- |
-| PVD02 | 47 | ABC | 额定有功 / kW：1746；视在容量 / kVA：2042.82 |
+| PVD02 | 47 | ABC | Rated P (kW): 1746; S (kVA): 2042.82 |
 
-### 分离｜[机器可读配置](../data/case/pressure_main_split.json)
+### Split Variant (`pressure_main_split.json`)
 
-| 设备 | 母线 | 相别 | 压力变体参数（修改后） |
+| Device | Bus | Phases | Overridden Parameters |
 | --- | --- | --- | --- |
-| ESS01 | 18 | ABC | 充电上限 / kW：168.45；放电上限 / kW：168.45；额定能量 / kWh：673.8；视在容量 / kVA：185.295；无功幅值上限 / kvar：29.6472 |
-| ESS02 | 47 | ABC | 充电上限 / kW：134.7；放电上限 / kW：134.7；额定能量 / kWh：538.8；视在容量 / kVA：148.17；无功幅值上限 / kvar：23.7072 |
-| ESS03 | 60 | ABC | 充电上限 / kW：168.45；放电上限 / kW：168.45；额定能量 / kWh：673.8；视在容量 / kVA：185.295；无功幅值上限 / kvar：29.6472 |
-| ESS04 | 76 | ABC | 充电上限 / kW：202.05；放电上限 / kW：202.05；额定能量 / kWh：808.2；视在容量 / kVA：222.255；无功幅值上限 / kvar：35.5608 |
-| ESS05 | 95 | ABC | 充电上限 / kW：134.7；放电上限 / kW：134.7；额定能量 / kWh：538.8；视在容量 / kVA：148.17；无功幅值上限 / kvar：23.7072 |
-| ESS06 | 108 | ABC | 充电上限 / kW：168.45；放电上限 / kW：168.45；额定能量 / kWh：673.8；视在容量 / kVA：185.295；无功幅值上限 / kvar：29.6472 |
-| PVC01 | 18 | ABC | 额定有功 / kW：32；视在容量 / kVA：35；无功幅值上限 / kvar：4.55 |
-| PVC02 | 35 | ABC | 额定有功 / kW：40；视在容量 / kVA：43.5；无功幅值上限 / kvar：5.655 |
-| PVC03 | 51 | ABC | 额定有功 / kW：47.5；视在容量 / kVA：52.5；无功幅值上限 / kvar：6.825 |
-| PVC04 | 65 | ABC | 额定有功 / kW：40；视在容量 / kVA：43.5；无功幅值上限 / kvar：5.655 |
-| PVC05 | 76 | ABC | 额定有功 / kW：63.5；视在容量 / kVA：70；无功幅值上限 / kvar：9.1 |
-| PVC06 | 95 | ABC | 额定有功 / kW：47.5；视在容量 / kVA：52.5；无功幅值上限 / kvar：6.825 |
-| PVC07 | 105 | ABC | 额定有功 / kW：40；视在容量 / kVA：43.5；无功幅值上限 / kvar：5.655 |
-| PVC08 | 108 | ABC | 额定有功 / kW：47.5；视在容量 / kVA：52.5；无功幅值上限 / kvar：6.825 |
-| PVD02 | 47 | ABC | 额定有功 / kW：1950；视在容量 / kVA：2281.5；无功幅值上限 / kvar：100 |
+| ESS01 | 18 | ABC | Charge max (kW): 168.45; Discharge max (kW): 168.45; Energy (kWh): 673.8; S (kVA): 185.295; Q limit (kvar): 29.6472 |
+| ESS02 | 47 | ABC | Charge max (kW): 134.7; Discharge max (kW): 134.7; Energy (kWh): 538.8; S (kVA): 148.17; Q limit (kvar): 23.7072 |
+| ESS03 | 60 | ABC | Charge max (kW): 168.45; Discharge max (kW): 168.45; Energy (kWh): 673.8; S (kVA): 185.295; Q limit (kvar): 29.6472 |
+| ESS04 | 76 | ABC | Charge max (kW): 202.05; Discharge max (kW): 202.05; Energy (kWh): 808.2; S (kVA): 222.255; Q limit (kvar): 35.5608 |
+| ESS05 | 95 | ABC | Charge max (kW): 134.7; Discharge max (kW): 134.7; Energy (kWh): 538.8; S (kVA): 148.17; Q limit (kvar): 23.7072 |
+| ESS06 | 108 | ABC | Charge max (kW): 168.45; Discharge max (kW): 168.45; Energy (kWh): 673.8; S (kVA): 185.295; Q limit (kvar): 29.6472 |
+| PVC01 | 18 | ABC | Rated P (kW): 32; S (kVA): 35; Q limit (kvar): 4.55 |
+| PVC02 | 35 | ABC | Rated P (kW): 40; S (kVA): 43.5; Q limit (kvar): 5.655 |
+| PVC03 | 51 | ABC | Rated P (kW): 47.5; S (kVA): 52.5; Q limit (kvar): 6.825 |
+| PVC04 | 65 | ABC | Rated P (kW): 40; S (kVA): 43.5; Q limit (kvar): 5.655 |
+| PVC05 | 76 | ABC | Rated P (kW): 63.5; S (kVA): 70; Q limit (kvar): 9.1 |
+| PVC06 | 95 | ABC | Rated P (kW): 47.5; S (kVA): 52.5; Q limit (kvar): 6.825 |
+| PVC07 | 105 | ABC | Rated P (kW): 40; S (kVA): 43.5; Q limit (kvar): 5.655 |
+| PVC08 | 108 | ABC | Rated P (kW): 47.5; S (kVA): 52.5; Q limit (kvar): 6.825 |
+| PVD02 | 47 | ABC | Rated P (kW): 1950; S (kVA): 2281.5; Q limit (kvar): 100 |
 
-### 孔洞 v3｜[机器可读配置](../data/case/pressure_main_hole_v3.json)
+### Hole Variant v3 (`pressure_main_hole_v3.json`)
 
-| 设备 | 母线 | 相别 | 压力变体参数（修改后） |
+| Device | Bus | Phases | Overridden Parameters |
 | --- | --- | --- | --- |
-| ESS01 | 18 | ABC | 充电上限 / kW：56.15；放电上限 / kW：56.15；额定能量 / kWh：224.6；视在容量 / kVA：61.765；无功幅值上限 / kvar：9.8824 |
-| ESS02 | 47 | ABC | 充电上限 / kW：600；放电上限 / kW：600；视在容量 / kVA：600；额定能量 / kWh：7200；无功幅值上限 / kvar：600 |
-| ESS03 | 60 | ABC | 充电上限 / kW：56.15；放电上限 / kW：56.15；额定能量 / kWh：224.6；视在容量 / kVA：61.765；无功幅值上限 / kvar：9.8824 |
-| ESS04 | 76 | ABC | 充电上限 / kW：67.35；放电上限 / kW：67.35；额定能量 / kWh：269.4；视在容量 / kVA：74.085；无功幅值上限 / kvar：11.8536 |
-| ESS05 | 95 | ABC | 充电上限 / kW：44.9；放电上限 / kW：44.9；额定能量 / kWh：179.6；视在容量 / kVA：49.39；无功幅值上限 / kvar：7.9024 |
-| ESS06 | 108 | ABC | 充电上限 / kW：56.15；放电上限 / kW：56.15；额定能量 / kWh：224.6；视在容量 / kVA：61.765；无功幅值上限 / kvar：9.8824 |
-| PVC01 | 18 | ABC | 额定有功 / kW：21.76；视在容量 / kVA：23.8；无功幅值上限 / kvar：3.094 |
-| PVC02 | 35 | ABC | 额定有功 / kW：27.2；视在容量 / kVA：29.58；无功幅值上限 / kvar：3.8454 |
-| PVC03 | 51 | ABC | 额定有功 / kW：32.3；视在容量 / kVA：35.7；无功幅值上限 / kvar：4.641 |
-| PVC04 | 65 | ABC | 额定有功 / kW：27.2；视在容量 / kVA：29.58；无功幅值上限 / kvar：3.8454 |
-| PVC05 | 76 | ABC | 额定有功 / kW：43.18；视在容量 / kVA：47.6；无功幅值上限 / kvar：6.188 |
-| PVC06 | 95 | ABC | 额定有功 / kW：32.3；视在容量 / kVA：35.7；无功幅值上限 / kvar：4.641 |
-| PVC07 | 105 | ABC | 额定有功 / kW：27.2；视在容量 / kVA：29.58；无功幅值上限 / kvar：3.8454 |
-| PVC08 | 108 | ABC | 额定有功 / kW：32.3；视在容量 / kVA：35.7；无功幅值上限 / kvar：4.641 |
-| GT01 | 47 | ABC | 无功幅值上限 / kvar：10；上爬坡 / kW/h：45；下爬坡 / kW/h：45 |
-| GT02 | 18 | ABC | 无功幅值上限 / kvar：10；上爬坡 / kW/h：45；下爬坡 / kW/h：45 |
-| GT03 | 76 | ABC | 无功幅值上限 / kvar：10；上爬坡 / kW/h：45；下爬坡 / kW/h：45 |
-| PVD01 | 25 | ABC | 额定有功 / kW：622；视在容量 / kVA：1250；固定无功—有功比：1.48 |
-| PVD02 | 47 | ABC | 额定有功 / kW：622；视在容量 / kVA：1250；固定无功—有功比：-1.48 |
+| ESS01 | 18 | ABC | Charge max (kW): 56.15; Discharge max (kW): 56.15; Energy (kWh): 224.6; S (kVA): 61.765; Q limit (kvar): 9.8824 |
+| ESS02 | 47 | ABC | Charge max (kW): 600; Discharge max (kW): 600; S (kVA): 600; Energy (kWh): 7200; Q limit (kvar): 600 |
+| ESS03 | 60 | ABC | Charge max (kW): 56.15; Discharge max (kW): 56.15; Energy (kWh): 224.6; S (kVA): 61.765; Q limit (kvar): 9.8824 |
+| ESS04 | 76 | ABC | Charge max (kW): 67.35; Discharge max (kW): 67.35; Energy (kWh): 269.4; S (kVA): 74.085; Q limit (kvar): 11.8536 |
+| ESS05 | 95 | ABC | Charge max (kW): 44.9; Discharge max (kW): 44.9; Energy (kWh): 179.6; S (kVA): 49.39; Q limit (kvar): 7.9024 |
+| ESS06 | 108 | ABC | Charge max (kW): 56.15; Discharge max (kW): 56.15; Energy (kWh): 224.6; S (kVA): 61.765; Q limit (kvar): 9.8824 |
+| PVC01 | 18 | ABC | Rated P (kW): 21.76; S (kVA): 23.8; Q limit (kvar): 3.094 |
+| PVC02 | 35 | ABC | Rated P (kW): 27.2; S (kVA): 29.58; Q limit (kvar): 3.8454 |
+| PVC03 | 51 | ABC | Rated P (kW): 32.3; S (kVA): 35.7; Q limit (kvar): 4.641 |
+| PVC04 | 65 | ABC | Rated P (kW): 27.2; S (kVA): 29.58; Q limit (kvar): 3.8454 |
+| PVC05 | 76 | ABC | Rated P (kW): 43.18; S (kVA): 47.6; Q limit (kvar): 6.188 |
+| PVC06 | 95 | ABC | Rated P (kW): 32.3; S (kVA): 35.7; Q limit (kvar): 4.641 |
+| PVC07 | 105 | ABC | Rated P (kW): 27.2; S (kVA): 29.58; Q limit (kvar): 3.8454 |
+| PVC08 | 108 | ABC | Rated P (kW): 32.3; S (kVA): 35.7; Q limit (kvar): 4.641 |
+| GT01 | 47 | ABC | Q limit (kvar): 10; Ramp up (kW/h): 45; Ramp down (kW/h): 45 |
+| GT02 | 18 | ABC | Q limit (kvar): 10; Ramp up (kW/h): 45; Ramp down (kW/h): 45 |
+| GT03 | 76 | ABC | Q limit (kvar): 10; Ramp up (kW/h): 45; Ramp down (kW/h): 45 |
+| PVD01 | 25 | ABC | Rated P (kW): 622; S (kVA): 1250; Fixed Q/P ratio: 1.48 |
+| PVD02 | 47 | ABC | Rated P (kW): 622; S (kVA): 1250; Fixed Q/P ratio: -1.48 |
 
-孔洞 v3 的反向固定无功—有功比仅为合成压力条件，不用于主算例。负荷、调压器和分组补偿的设备参数未修改。
+Opposite-sign fixed Q/P ratios in Hole v3 are synthetic stress settings not used in the main case. Base loads, OLTCs, and capacitor banks remain unchanged.

@@ -31,7 +31,7 @@ This repository provides the standalone supplementary material, rigorous mathema
   - **Appendix B (Feasibility-Witness-Guided Lazy State Projection):** Tight big-$M$ derivation and equivalence proof for fixed-threshold uncovered-region search (Proposition B.1), per-state dual support upper-bound certificate with residual compensation (Proposition B.2), hierarchy of tolerances $(\tau,\theta,\eta)$, and global inner–outer containment with nonconvexity, connected-component, and interior-hole certification proofs (Proposition B.3).
   - **Appendix C (Minimum-Cover Representation):** Exactness of continuous cell-omission slack variables $e_a\in[0,1]$ (Proposition C.1) and cardinality dominance of overlapping over disjoint convex covers (Proposition C.2).
   - **Appendix D (Case-Study Data & Supplementary Index):** Summary of the modified IEEE 123-bus three-phase unbalanced feeder and three stress variants (dent, split, hole).
-- **`Supplementary_Figures.pdf`**: Individual figures (not packed contact sheets) with standalone captions and explanations covering all 24-hour device schedules, per-period PCC feasible regions, ESS SOC envelopes, lossless/loss-budgeted 24-hour convex-cover overviews, and sensitivity grids across the main case and all three stress variants.
+- **`Supplementary_Figures.pdf`**: Individual English figures (not packed contact sheets) with standalone captions and explanations covering all 24-hour device schedules, ESS active-power intervals, per-period PCC feasible regions, lossless/loss-budgeted 24-hour convex covers, and sensitivity grids across the main case and all three stress variants.
 
 ## Citation
 
