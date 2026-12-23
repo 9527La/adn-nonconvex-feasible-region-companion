@@ -1,0 +1,93 @@
+{
+  "base_case": "ieee123-pq-24h-v3-absolute-pv2x-ess1to1-gt3",
+  "case_id": "ieee123-pq-24h-v3-absolute-pv2x-ess1to1-gt3-pressure-split",
+  "devices": {
+    "ESS01": {
+      "p_ch_kw": 168.45,
+      "p_dis_kw": 168.45,
+      "e_kwh": 673.8,
+      "s_kva": 185.295,
+      "q_limit_kvar": 29.6472
+    },
+    "ESS02": {
+      "p_ch_kw": 134.7,
+      "p_dis_kw": 134.7,
+      "e_kwh": 538.8,
+      "s_kva": 148.17,
+      "q_limit_kvar": 23.7072
+    },
+    "ESS03": {
+      "p_ch_kw": 168.45,
+      "p_dis_kw": 168.45,
+      "e_kwh": 673.8,
+      "s_kva": 185.295,
+      "q_limit_kvar": 29.6472
+    },
+    "ESS04": {
+      "p_ch_kw": 202.05,
+      "p_dis_kw": 202.05,
+      "e_kwh": 808.2,
+      "s_kva": 222.255,
+      "q_limit_kvar": 35.5608
+    },
+    "ESS05": {
+      "p_ch_kw": 134.7,
+      "p_dis_kw": 134.7,
+      "e_kwh": 538.8,
+      "s_kva": 148.17,
+      "q_limit_kvar": 23.7072
+    },
+    "ESS06": {
+      "p_ch_kw": 168.45,
+      "p_dis_kw": 168.45,
+      "e_kwh": 673.8,
+      "s_kva": 185.295,
+      "q_limit_kvar": 29.6472
+    },
+    "PVC01": {
+      "p_kw": 32.0,
+      "s_kva": 35.0,
+      "q_limit_kvar": 4.55
+    },
+    "PVC02": {
+      "p_kw": 40.0,
+      "s_kva": 43.5,
+      "q_limit_kvar": 5.655
+    },
+    "PVC03": {
+      "p_kw": 47.5,
+      "s_kva": 52.5,
+      "q_limit_kvar": 6.825
+    },
+    "PVC04": {
+      "p_kw": 40.0,
+      "s_kva": 43.5,
+      "q_limit_kvar": 5.655
+    },
+    "PVC05": {
+      "p_kw": 63.5,
+      "s_kva": 70.0,
+      "q_limit_kvar": 9.1
+    },
+    "PVC06": {
+      "p_kw": 47.5,
+      "s_kva": 52.5,
+      "q_limit_kvar": 6.825
+    },
+    "PVC07": {
+      "p_kw": 40.0,
+      "s_kva": 43.5,
+      "q_limit_kvar": 5.655
+    },
+    "PVC08": {
+      "p_kw": 47.5,
+      "s_kva": 52.5,
+      "q_limit_kvar": 6.825
+    },
+    "PVD02": {
+      "p_kw": 1950,
+      "s_kva": 2281.5,
+      "q_limit_kvar": 100
+    }
+  }
+}

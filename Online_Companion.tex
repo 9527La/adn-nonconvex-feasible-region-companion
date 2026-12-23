@@ -1,0 +1,338 @@
+% !TeX program = pdflatex
+\documentclass[letterpaper,journal]{IEEEtran}
+\usepackage{amsmath,amsfonts,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{graphicx}
+
+\newtheorem{proposition}{Proposition}
+\renewcommand{\theproposition}{\Alph{section}.\arabic{proposition}}
+\newtheorem{remark}{Remark}
+\renewcommand{\theremark}{\Alph{section}.\arabic{remark}}
+
+\setlength{\abovedisplayskip}{5pt plus 1.5pt minus 1.5pt}
+\setlength{\belowdisplayskip}{5pt plus 1.5pt minus 1.5pt}
+
+\begin{document}
+
+\title{Online Companion: Certified Nonconvex Feasible-Region Aggregation for Unbalanced Distribution Systems With Discrete Operating States}
+
+\author{First~Author,~\IEEEmembership{Member,~IEEE},
+        Second~Author,~\IEEEmembership{Member,~IEEE},
+        and~Third~Author,~\IEEEmembership{Senior~Member,~IEEE}%
+\thanks{This online companion accompanies the manuscript ``Certified Nonconvex Feasible-Region Aggregation for Unbalanced Distribution Systems With Discrete Operating States.'' Machine-readable case-study parameters and complete 24-hour result figures are archived in the accompanying GitHub repository: \protect\url{https://github.com/9527La/adn-nonconvex-feasible-region-companion}.}}
+
+\markboth{Online Companion / Supplementary Material}%
+{Author \MakeLowercase{\textit{et al.}}: Online Companion for Nonconvex Feasible-Region Aggregation}
+
+\maketitle
+
+\begin{abstract}
+This online companion provides the complete mathematical proofs, auxiliary derivations, optional model extensions, and data/figure index supporting the main manuscript. Appendix~A presents formal proofs for temporal decoupling, including circular-capacity vertex-norm certification, Brouwer fixed-point existence of shunt-voltage equilibria, horizon-wide disaggregation feasibility, optional joint discrete-state budget linearization, concave logarithmic tangent outer approximation of the product objective, and the flexible-load singleton property. Appendix~B derives the tight big-$M$ disjunctive formulation for fixed-threshold uncovered-region search, the per-state dual support upper-bound certificate with residual compensation, the tolerance hierarchy, and the global nonconvex topology certification theorems. Appendix~C proves exactness of the continuous cell-omission slack variable and cardinality dominance of overlapping over disjoint convex covers. Appendix~D catalogs the frozen IEEE 123-bus case-study parameters, benchmark CSV files, and complete 24-hour result atlases.
+\end{abstract}
+
+\appendices
+
+% ==============================================================================
+% APPENDIX A: TEMPORAL DECOUPLING PROOFS AND DETAILS
+% ==============================================================================
+\section{Temporal Decoupling: Proofs and Auxiliary Details}
+\label{app:decoupling}
+
+Throughout this companion, notation matches the main manuscript identically. In particular, $\Omega_{\rm T}=\{1,\ldots,T\}$ denotes the scheduling horizon, $\Theta(R)=\{v\in\mathbb{R}^2 : \|v\|_2\le R\}$ denotes a planar circular-capacity set of radius $R\ge 0$, $a^+=\max(a,0)$ and $a^-=\min(a,0)$ denote signed decompositions, and $[x]_+=\max(x,0)$.
+
+\subsection{Vertex-Norm Maximum for Circular Capacity Constraints}
+\begin{proposition}\label{prop:vertex_norm}
+Fix slot $t$, discrete operating states (OLTC tap positions, shunt bank counts $n_{dt}$, FL states $w_{dt}$, and GT commitment states), and reactive witnesses $\widehat{q}_{dt}$. Define the compact hyperbox
+\begin{equation}
+\mathcal{B}_t := \prod_{d\in\Omega_{\rm c}} [L_{dt}, U_{dt}]
+\times \prod_{d\in\Omega_{\rm sh},\,\omega\in\Omega_d} [\underline{u}_\omega, \overline{u}_\omega],
+\end{equation}
+where $\Omega_{\rm c}=\Omega_{\rm pvc}\cup\Omega_{\rm pvd}\cup\Omega_{\rm es}\cup\Omega_{\rm gt}$, and let $\mathrm{ext}(\mathcal{B}_t)$ denote its finite set of extreme vertices. For any planar affine map $\psi:\mathcal{B}_t\to\mathbb{R}^2$ representing either branch-current real--imaginary components $(I_{lt}^{\rm re}, I_{lt}^{\rm im})$ or PCC power $\xi_t=(P_t,Q_t)^{\rm T}$, the condition
+\begin{equation}
+\|\psi(\zeta)\|_2 \le R \qquad \forall \zeta \in \mathrm{ext}(\mathcal{B}_t)
+\end{equation}
+is necessary and sufficient for $\|\psi(\zeta)\|_2 \le R$ to hold for every $\zeta\in\mathcal{B}_t$. Moreover, restricting any discrete-level PV coordinate $d\in\Omega_{\rm pvd}$ to its two-point set $\{L_{dt}, U_{dt}\}$ preserves the exact maximum norm over the vertices.
+\end{proposition}
+
+\begin{proof}
+Because $\mathcal{B}_t$ is a nonempty compact convex polytope, every point $\zeta\in\mathcal{B}_t$ can be expressed as a convex combination of its extreme vertices:
+\begin{equation}
+\zeta = \sum_{\nu \in \mathrm{ext}(\mathcal{B}_t)} \alpha_\nu \nu, \qquad \alpha_\nu \ge 0, \qquad \sum_{\nu\in\mathrm{ext}(\mathcal{B}_t)} \alpha_\nu = 1.
+\end{equation}
+Because $\psi$ is affine, $\psi(\zeta) = \sum_{\nu} \alpha_\nu \psi(\nu)$. By convexity of the Euclidean norm $\|\cdot\|_2$ (equivalently, the triangle inequality and positive homogeneity),
+\begin{equation}
+\|\psi(\zeta)\|_2 = \bigg\|\sum_{\nu} \alpha_\nu \psi(\nu)\bigg\|_2 \le \sum_{\nu} \alpha_\nu \|\psi(\nu)\|_2 \le \max_{\nu\in\mathrm{ext}(\mathcal{B}_t)} \|\psi(\nu)\|_2.
+\end{equation}
+Hence $\|\psi(\nu)\|_2\le R$ for all $\nu\in\mathrm{ext}(\mathcal{B}_t)$ implies $\|\psi(\zeta)\|_2\le R$ for all $\zeta\in\mathcal{B}_t$. Necessity is immediate since $\mathrm{ext}(\mathcal{B}_t)\subseteq\mathcal{B}_t$. Finally, replacing $[L_{dt}, U_{dt}]$ by $\{L_{dt}, U_{dt}\}$ for $d\in\Omega_{\rm pvd}$ yields a subset $\mathcal{S}_t\subseteq\mathcal{B}_t$ satisfying $\mathrm{ext}(\mathcal{B}_t)\subseteq\mathcal{S}_t\subseteq\mathcal{B}_t$, so the maximum Euclidean norm over $\mathcal{S}_t$ equals that over $\mathcal{B}_t$ identically. Note that the same proof applies verbatim when $\Theta(R)$ is replaced by any closed convex inscribed polygon (e.g., a regular 16-gon) defined by a finite intersection of linear half-spaces.
+\end{proof}
+
+\subsection{Brouwer Fixed-Point Existence of Shunt-Voltage Equilibria}
+\begin{proposition}\label{prop:brouwer}
+Under the robust linear voltage inequalities of the baseline temporal decoupling model and the vertex circular-norm certification of Proposition~\ref{prop:vertex_norm}, for every active-power combination $(p_{dt})_d\in\prod_d P_{dt}$ paired with the shared reactive witnesses $\widehat{q}_{dt}$ (or fixed-power-factor injections $\kappa_d p_{dt}$), there exists a consistent squared-voltage vector $u_{\rm sh}^\star$ satisfying both the shunt constitutive law $q_{d\omega t}^{\rm sh} = B_{d,n_{dt}} u_{\omega t}^\star$ and all slot-$t$ network voltage, branch-current, and PCC capacity constraints.
+\end{proposition}
+
+\begin{proof}
+Fix any admissible active-power vector $p_t=(p_{dt})_d\in\prod_d P_{dt}$ and pair it with the corresponding reactive witnesses. Collect the squared voltages at all shunt-connected bus-phase pairs into the vector $u_{\rm sh} = (u_{\omega t})_{d\in\Omega_{\rm sh},\,\omega\in\Omega_d}$ over the compact convex hyperbox
+\begin{equation}
+U_t^{\rm sh} := \prod_{d\in\Omega_{\rm sh},\,\omega\in\Omega_d} [\underline{u}_\omega, \overline{u}_\omega].
+\end{equation}
+Given any trial vector $u_{\rm sh}\in U_t^{\rm sh}$, evaluating the shunt reactive injections via $q_{d\omega t}^{\rm sh}(u_{\rm sh}) = B_{d,n_{dt}} u_{\omega t}$ and substituting into the three-phase affine power-flow map $y_t = b_t + A_t x_t$ yields an affine mapping $f_t^{\rm sh}: U_t^{\rm sh}\to\mathbb{R}^{|U_t^{\rm sh}|}$ that outputs the resulting squared voltages at all shunt-connected bus-phase pairs:
+\begin{equation}
+[f_t^{\rm sh}(u_{\rm sh})]_{d\omega} = \Gamma_{d\omega t} + \sum_{d'\in\Omega_{\rm c}} A_{d\omega,d't}^p p_{d't} + \sum_{d'\in\Omega_{\rm sh},\,\omega'\in\Omega_{d'}} A_{d\omega,d'\omega't}^q B_{d',n_{d't}} u_{\omega't}.
+\end{equation}
+Each upper and lower voltage limit on a shunt bus-phase pair is a single-sided linear row of the affine network equations. Because $B_{d',n_{d't}}\ge 0$, for every $u_{\rm sh}\in U_t^{\rm sh}$ and every $p_t\in\prod_d P_{dt}$, the robust inequality bounded using signed decompositions $(A^p)^+ U + (A^p)^- L$ and $(A^q)^+ \overline{u} + (A^q)^- \underline{u}$ implies
+\begin{equation}
+\underline{u}_\omega \le [f_t^{\rm sh}(u_{\rm sh})]_{d\omega} \le \overline{u}_\omega, \qquad \forall d\in\Omega_{\rm sh},\ \omega\in\Omega_d.
+\end{equation}
+Therefore, $f_t^{\rm sh}(U_t^{\rm sh}) \subseteq U_t^{\rm sh}$ is a continuous (in fact, affine) self-mapping on a nonempty compact convex set in finite-dimensional Euclidean space. By Brouwer's fixed-point theorem, there exists $u_{\rm sh}^\star \in U_t^{\rm sh}$ such that $u_{\rm sh}^\star = f_t^{\rm sh}(u_{\rm sh}^\star)$.
+
+At this equilibrium, $q_{d\omega t}^{\rm sh} = B_{d,n_{dt}} u_{\omega t}^\star$ holds identically, and the pair $(p_t, u_{\rm sh}^\star)$ belongs to the certified hyperbox $\mathcal{B}_t$. Consequently, every remaining non-shunt voltage row holds by the robust voltage inequalities, and every branch-current and PCC capacity constraint holds by Proposition~\ref{prop:vertex_norm}. When discrete branches $S_{dt}$ are expanded for OLTCs and shunts, replacing singletons by worst-case envelopes over $S_{dt}$ ensures that the same self-mapping argument holds for every retained discrete combination.
+\end{proof}
+
+\subsection{Horizon-Wide Disaggregation Feasibility of Baseline Decoupling}
+\begin{proposition}\label{prop:horizon_feas}
+Let $(L_{dt}, U_{dt})$ and the baseline discrete schedule $(n_{dt}, u_{dt}^{\rm gt}, w_{dt})$ be feasible for the baseline temporal decoupling model. Then every sequence $(X_1,\ldots,X_T)$ assembled independently from slot-$t$ operating states satisfying $p_{dt}\in P_{dt}$, the baseline discrete schedule, and slot-$t$ physical feasibility belongs to the full-horizon feasible set $\Omega_{\rm feas}$.
+\end{proposition}
+
+\begin{proof}
+We verify each intertemporal coupling independently.
+\begin{enumerate}
+\item \textit{ESS complementarity and SOC bounds:} For any net active power $p_{dt}\in\mathbb{R}$, charging/discharging complementarity enforces $p_{dt}^{\rm ch} p_{dt}^{\rm dis} = 0$ with $p_{dt} = p_{dt}^{\rm dis}-p_{dt}^{\rm ch}$, which uniquely determines $p_{dt}^{\rm ch}=[-p_{dt}]_+$ and $p_{dt}^{\rm dis}=[p_{dt}]_+$. The per-slot energy increment function
+\begin{equation}
+g_d(p) = \Delta t\big(\eta_d^{\rm ch}[-p]_+ - [p]_+/\eta_d^{\rm dis}\big)
+\end{equation}
+is continuous and piecewise linear with slope $-\eta_d^{\rm ch}\Delta t < 0$ for $p<0$ and slope $-\Delta t/\eta_d^{\rm dis} < 0$ for $p>0$. Thus $g_d$ is strictly decreasing on $\mathbb{R}$. Consequently, for every $p_{d\tau}\in [L_{d\tau}, U_{d\tau}]$, we have $g_d(U_{d\tau}) \le g_d(p_{d\tau}) \le g_d(L_{d\tau})$. Summing from $\tau=1$ to $t$ and adding $E_{d0}$ yields
+\begin{equation}
+\underline{E}_d \le E_{d0} + \sum_{\tau=1}^t g_d(U_{d\tau}) \le E_{dt} \le E_{d0} + \sum_{\tau=1}^t g_d(L_{d\tau}) \le \bar{E}_d
+\end{equation}
+for all $d\in\Omega_{\rm es}$ and $t\in\Omega_{\rm T}$. Moreover, since $[L_{dt}, U_{dt}]$ lies within $[-C_d, D_d]$ and the witness $(L_{dt},\widehat{q}_{dt}), (U_{dt},\widehat{q}_{dt})\in\Theta(S_d)$ certifies device capacity by convexity of $\Theta(S_d)$, the selected mode binary $\mu_{dt}=\mathbf{1}\{p_{dt}>0\}$ satisfies all ESS limits.
+
+\item \textit{GT commitment and worst-case ramping:} Under a fixed baseline commitment trajectory, all unit-commitment transitions, minimum up/down times, initial residual durations, and end-of-horizon lockouts hold identically. For ramping between slots $t-1$ and $t$, let $(p_{d,t-1}, p_{dt})\in [L_{d,t-1}, U_{d,t-1}]\times [L_{dt}, U_{dt}]$. The worst-case upward and downward transitions satisfy
+\begin{align}
+\max_{p_{d,t-1},p_{dt}} (p_{dt}-p_{d,t-1}) &= U_{dt}-L_{d,t-1} \le \rho_{dt}^\uparrow, \\
+\max_{p_{d,t-1},p_{dt}} (p_{d,t-1}-p_{dt}) &= U_{d,t-1}-L_{dt} \le \rho_{dt}^\downarrow.
+\end{align}
+Thus the endpoint ramp inequalities are both necessary and sufficient for arbitrary independent selections within $[L_{dt}, U_{dt}]$ across all slots. With $L_{d0}=U_{d0}=p_{d0}$, the $t=1$ transition from the known initial state is certified identically.
+
+\item \textit{FL, OLTC, and shunt discrete schedules:} Under the fixed baseline schedule, all FL runtime/window constraints and all OLTC/shunt single-step and horizon action-budget limits hold by construction.
+
+\item \textit{Slot-wise network and device limits:} By Propositions~\ref{prop:vertex_norm} and \ref{prop:brouwer}, each slot-$t$ choice admits a consistent physical realization satisfying all network and device constraints.
+\end{enumerate}
+Hence $(X_1,\ldots,X_T)\in\Omega_{\rm feas}$.
+\end{proof}
+
+\subsection{Optional Per-Slot Joint Discrete-State Budget Linearization}
+The default case suite leaves joint discrete-state combinations unbudgeted across $\Omega_{\rm T}$. When an optional per-slot cap $N_{\max}\ge 1$ is activated in comparative studies, let $\beta_{dt}\in\{0,1\}$ indicate whether two distinct active-power levels are retained for discrete-level PV unit $d\in\Omega_{\rm pvd}$ at slot $t$ (with $\beta_{dt}=0$ whenever $N_{dt}^{\rm pv}=1$). The PV-only joint state budget takes the exact linear form
+\begin{equation}\label{eq:app_N_max}
+\prod_{d\in\Omega_{\rm pvd}}(1+\beta_{dt}) = 2^{\sum_{d\in\Omega_{\rm pvd}}\beta_{dt}} \le N_{\max}
+\;\Longleftrightarrow\;
+\sum_{d\in\Omega_{\rm pvd}}\beta_{dt} \le \lfloor\log_2 N_{\max}\rfloor,
+\end{equation}
+for all $t\in\Omega_{\rm T}$. When discrete-branch expansion is also active for OLTCs and switched shunts with branch sets $S_{dt}$, the extended joint budget enforces
+\begin{equation}
+2^{\sum_{d\in\Omega_{\rm pvd}}\beta_{dt}} \prod_{d\in\Omega_{\rm reg}\cup\Omega_{\rm sh}} |S_{dt}| \le N_{\max}, \qquad \forall t\in\Omega_{\rm T}.
+\end{equation}
+
+\subsection{Concave Logarithmic Tangent Outer Approximation for the Product Objective}
+Maximizing the exact product objective
+\begin{equation}
+\Phi = F \bigg(\prod_{(d,t)\in\Lambda} r_{dt}\bigg)^{1/|\Lambda|}
+\end{equation}
+over strictly positive $F>0$ and $r_{dt}>0$ is strictly equivalent to maximizing its logarithm:
+\begin{equation}
+\ln \Phi = \ln F + \frac{1}{|\Lambda|} \sum_{(d,t)\in\Lambda} \ln r_{dt}.
+\end{equation}
+Because $s\mapsto \ln s$ is strictly concave on $(0,\infty)$, introducing auxiliary continuous variables $\varphi_F$ and $\varphi_{dt}$ yields the epigraph reformulation
+\begin{equation}
+\max\;\; \varphi_F + \frac{1}{|\Lambda|} \sum_{(d,t)\in\Lambda} \varphi_{dt}
+\quad\mathrm{s.t.}\quad \varphi_F \le \ln F,\quad \varphi_{dt} \le \ln r_{dt}\ \forall (d,t)\in\Lambda.
+\end{equation}
+For any positive linearization anchor $s^{(k)}>0$, the first-order Taylor expansion supplies a globally valid linear upper bound (tangent cut):
+\begin{equation}
+\varphi \le \ln s^{(k)} + \frac{s - s^{(k)}}{s^{(k)}}.
+\end{equation}
+Adding tangent cuts over a finite grid of anchors (and refining iteratively at incumbent values) produces a tractable MILP outer approximation. At termination, $\exp(\bar{z})$ (where $\bar{z}$ is the MILP dual bound on the log-objective) provides a rigorous upper bound on the true maximum $\Phi^\star$, while evaluating $\Phi$ directly at the incumbent feasible solution provides a valid lower bound, rigorously bracketing the optimality gap reported in Section~VI-A of the main manuscript.
+
+\subsection{Flexible-Load Singleton Property Under Strict Per-Slot Decoupling}
+\begin{proposition}\label{prop:fl_singleton}
+For any on/off flexible load $d\in\Omega_{\rm fl}$ subject to the exact total-runtime equality $\sum_{t\in\Omega_{\rm T}} w_{dt} = H_d$ with $w_{dt}\in\{0,1\}$, let $W_{dt}^{\rm fl}\subseteq\{0,1\}$ be any nonempty per-slot choice set such that every independent trajectory satisfies $\prod_{t\in\Omega_{\rm T}} W_{dt}^{\rm fl} \subseteq \{w : \sum_{t\in\Omega_{\rm T}} w_{dt} = H_d\}$. Then $|W_{dt}^{\rm fl}| = 1$ for every $t\in\Omega_{\rm T}$.
+\end{proposition}
+
+\begin{proof}
+Define the component-wise minimum and maximum trajectories $w_d^{\min}$ and $w_d^{\max}$ by $w_{dt}^{\min} := \min W_{dt}^{\rm fl}$ and $w_{dt}^{\max} := \max W_{dt}^{\rm fl}$. Because each $W_{dt}^{\rm fl}$ is nonempty and finite, both $w_d^{\min}$ and $w_d^{\max}$ belong to the Cartesian product $\prod_{t\in\Omega_{\rm T}} W_{dt}^{\rm fl}$. By hypothesis, both trajectories satisfy the total-runtime equality:
+\begin{equation}
+\sum_{t\in\Omega_{\rm T}} w_{dt}^{\min} = H_d \qquad\text{and}\qquad \sum_{t\in\Omega_{\rm T}} w_{dt}^{\max} = H_d.
+\end{equation}
+Subtracting the first equality from the second gives
+\begin{equation}
+\sum_{t\in\Omega_{\rm T}} \bigl(\max W_{dt}^{\rm fl} - \min W_{dt}^{\rm fl}\bigr) = 0.
+\end{equation}
+Since $\max W_{dt}^{\rm fl} - \min W_{dt}^{\rm fl} \ge 0$ for every $t\in\Omega_{\rm T}$, every summand must vanish identically, i.e., $\max W_{dt}^{\rm fl} = \min W_{dt}^{\rm fl}$ for all $t\in\Omega_{\rm T}$. Therefore, each $W_{dt}^{\rm fl}$ is a singleton. Publishing multiple runtime schedules requires either relaxing the equality to a range or changing the temporal decoupling granularity (e.g., block-wise decoupling).
+\end{proof}
+
+% ==============================================================================
+% APPENDIX B: LAZY STATE PROJECTION PROOFS
+% ==============================================================================
+\section{Feasibility-Witness-Guided Lazy State Projection: Proofs and Details}
+\label{app:projection}
+
+\subsection{Tight Big-$M$ Formulation and Equivalence of Fixed-Threshold Search}
+\begin{proposition}\label{prop:bigm}
+Let $I_t = \bigcup_{s\in V_t} K_s$ where each visited inner polytope is $K_s = \{\xi\in\mathbb{R}^2 : \nu_{si}^{\rm T}\xi \le c_{si},\ i\in\Omega_s^{\rm hs}\}$ with unit outward normals $\|\nu_{si}\|_2=1$, and let $\Xi_0 = [\underline{\xi},\overline{\xi}]\subset\mathbb{R}^2$ be a valid bounding box containing $D_t$. For any search threshold $\theta>0$, define
+\begin{equation}\label{eq:app_bigm}
+m_{si} := \sum_{k=1}^2 \big(\nu_{si,k}^+ \underline{\xi}_k + \nu_{si,k}^- \overline{\xi}_k\big), \qquad
+M_{si} := \max\{0,\ c_{si} + \theta - m_{si}\}.
+\end{equation}
+Then a point $\xi_t\in\Xi_0$ satisfies the uncovered-margin condition $\phi(\xi_t) = \min_{s\in V_t}\max_{i\in\Omega_s^{\rm hs}}(\nu_{si}^{\rm T}\xi_t - c_{si}) \ge \theta$ if and only if there exist binaries $\gamma_{si}\in\{0,1\}$ satisfying
+\begin{equation}\label{eq:app_disj}
+\nu_{si}^{\rm T}\xi_t \ge c_{si} + \theta - M_{si}(1-\gamma_{si}), \qquad \sum_{i\in\Omega_s^{\rm hs}} \gamma_{si} = 1,
+\end{equation}
+for all $s\in V_t$ and $i\in\Omega_s^{\rm hs}$.
+\end{proposition}
+
+\begin{proof}
+First observe that $m_{si} = \min_{\xi\in\Xi_0} \nu_{si}^{\rm T}\xi$, because minimizing a separable linear function over a box $[\underline{\xi},\overline{\xi}]$ selects $\underline{\xi}_k$ when $\nu_{si,k}>0$ and $\overline{\xi}_k$ when $\nu_{si,k}<0$. Therefore, for every $\xi_t\in\Xi_0$,
+\begin{equation}
+\nu_{si}^{\rm T}\xi_t \ge m_{si} \ge c_{si} + \theta - M_{si},
+\end{equation}
+where the second inequality follows directly from $M_{si} \ge c_{si} + \theta - m_{si}$.
+
+\textit{($\Rightarrow$) Necessity:} Suppose $\xi_t\in\Xi_0$ satisfies $\phi(\xi_t)\ge\theta$. Then for each $s\in V_t$, there exists at least one index $i^\star(s)\in\Omega_s^{\rm hs}$ such that $\nu_{s,i^\star(s)}^{\rm T}\xi_t - c_{s,i^\star(s)} \ge \theta$. Set $\gamma_{s,i^\star(s)}=1$ and $\gamma_{si}=0$ for all $i\ne i^\star(s)$. Then $\sum_{i}\gamma_{si}=1$, the active constraint at $i^\star(s)$ reduces to $\nu_{s,i^\star(s)}^{\rm T}\xi_t \ge c_{s,i^\star(s)}+\theta$ (which holds by construction), and every inactive constraint ($\gamma_{si}=0$) reduces to $\nu_{si}^{\rm T}\xi_t \ge c_{si}+\theta-M_{si}$ (which holds across all of $\Xi_0$).
+
+\textit{($\Leftarrow$) Sufficiency:} Suppose $(\xi_t,\gamma)$ with $\xi_t\in\Xi_0$ satisfies \eqref{eq:app_disj}. For each $s\in V_t$, the assignment constraint $\sum_{i}\gamma_{si}=1$ with $\gamma_{si}\in\{0,1\}$ guarantees a unique active index $i^\star(s)$ with $\gamma_{s,i^\star(s)}=1$. Constraint \eqref{eq:app_disj} then enforces $\nu_{s,i^\star(s)}^{\rm T}\xi_t \ge c_{s,i^\star(s)}+\theta$, so $\phi_s(\xi_t) = \max_i(\nu_{si}^{\rm T}\xi_t - c_{si}) \ge \theta$. Taking the minimum over $s\in V_t$ yields $\phi(\xi_t)\ge\theta$.
+\end{proof}
+
+\begin{remark}
+Because $M_{si}$ uses the exact minimum of $\nu_{si}^{\rm T}\xi$ over $\Xi_0$ truncated at zero, it is the tightest valid big-$M$ constant for each individual half-space $(s,i)$ without requiring additional geometric cuts, improving the LP relaxation of the MISOCP feasibility search.
+\end{remark}
+
+\subsection{Per-State Dual Support Upper-Bound Certificate}
+\begin{proposition}\label{prop:dual_cert}
+Fix slot $t$ and joint state $s$, and let $\Omega_{ts} = \{x : \ell \le x \le u,\ \underline{y}\le Mx\le\overline{y},\ \|F_i x + d_i\|_2 \le R_i\ \forall i\}$ with finite column bounds $(\ell,u)$ and possibly one-sided infinite row bounds $(\underline{y},\overline{y})$. For any planar unit direction $\nu\in\mathbb{R}^2$ and any multiplier vector $\lambda$ restricted so that $\lambda_i>0 \Rightarrow \overline{y}_i < +\infty$ and $\lambda_i<0 \Rightarrow \underline{y}_i > -\infty$, define the dual residual $r := G^{\rm T}\nu - M^{\rm T}\lambda$. Then
+\begin{equation}\label{eq:app_dual_cert}
+\overline{h}(\nu) := \sum_{i:\lambda_i>0}\lambda_i\overline{y}_i + \sum_{i:\lambda_i<0}\lambda_i\underline{y}_i + \sum_j \big(r_j^+ u_j + r_j^- \ell_j\big)
+\end{equation}
+is a globally valid upper bound on the support value $h_{D_{ts}}(\nu) = \max_{x\in\Omega_{ts}} \nu^{\rm T}Gx$, even in the presence of nonzero solver residuals $r\ne 0$.
+\end{proposition}
+
+\begin{proof}
+Let $x\in\Omega_{ts}$ be arbitrary. Using the identity $G^{\rm T}\nu = M^{\rm T}\lambda + r$, we decompose the objective as
+\begin{equation}
+\nu^{\rm T}Gx = \lambda^{\rm T}Mx + r^{\rm T}x = \sum_i \lambda_i (Mx)_i + \sum_j r_j x_j.
+\end{equation}
+For each row index $i$: if $\lambda_i>0$, then $\overline{y}_i<\infty$ and $(Mx)_i\le \overline{y}_i$ gives $\lambda_i(Mx)_i\le \lambda_i\overline{y}_i$; if $\lambda_i<0$, then $\underline{y}_i>-\infty$ and $(Mx)_i\ge \underline{y}_i$ gives $\lambda_i(Mx)_i\le \lambda_i\underline{y}_i$; if $\lambda_i=0$, the term vanishes. For each column index $j$, since $\ell_j \le x_j \le u_j$ are finite, we have $r_j x_j \le r_j^+ u_j + r_j^- \ell_j$. Summing over all $i$ and $j$ yields $\nu^{\rm T}Gx \le \overline{h}(\nu)$ for every $x\in\Omega_{ts}$. Taking the maximum over $\Omega_{ts}$ completes the proof.
+\end{proof}
+
+\subsection{Hierarchy of the Three Projection Tolerances}
+The lazy projection procedure separates numerical accuracy into three distinct tolerances:
+\begin{itemize}
+\item $\tau > 0$ (\textit{per-state projection tolerance}): bounds the directional support discrepancy $\overline{h}(\nu_i) - h_{K_{ts}}(\nu_i) \le \tau$ between the per-state dual outer envelope $\overline{D}_{ts}$ and inner polygon $\underline{D}_{ts}=K_{ts}$ along checked outward normals $\nu_i$.
+\item $\theta > 0$ (\textit{global search threshold}): specifies the minimum half-space violation margin $\phi(\xi_t)\ge\theta$ required for an uncovered witness outside the current inner union $I_t$.
+\item $\eta \ge \theta$ (\textit{global closure expansion}): specifies the outward normal expansion applied to each visited inner polygon $K_s$ when threshold infeasibility is certified, ensuring $D_t \subseteq D_t^{\rm out}$.
+\end{itemize}
+Because $\tau$ acts only inside single-state convex projections while $\theta,\eta$ act globally across discrete states, tightening $\tau$ refines smooth curved capacity arcs while tightening $\theta$ detects narrower inter-state gaps or interior holes.
+
+\subsection{Global Inner--Outer Containment and Nonconvex Topology Certification}
+\begin{proposition}\label{prop:topology_cert}
+Let $D_t^{\rm in} = I_t = \bigcup_{s\in V_t}\underline{D}_{ts}$, and suppose the fixed-threshold search problem is proven infeasible over $\Omega_t^{\rm dec}$ at threshold $\theta>0$. For any $\eta\ge\theta$, define
+\begin{equation}
+D_t^{\rm out} := \Xi_0 \cap \bigcup_{s\in V_t} \big\{\xi\in\mathbb{R}^2 : \nu_{si}^{\rm T}\xi \le c_{si} + \eta,\ \forall i\in\Omega_s^{\rm hs}\big\}.
+\end{equation}
+Then:
+\begin{enumerate}
+\item \textit{Global containment:} $D_t^{\rm in} \subseteq D_t \subseteq D_t^{\rm out}$.
+\item \textit{Certified nonconvexity gap:} With $H_t^{\rm in}=\operatorname{conv}(D_t^{\rm in})$ and $H_t^{\rm out}=\operatorname{conv}(D_t^{\rm out})$,
+\begin{equation}
+G_t^{\rm cert} := H_t^{\rm in}\setminus D_t^{\rm out} \subseteq \operatorname{conv}(D_t)\setminus D_t \subseteq H_t^{\rm out}\setminus D_t^{\rm in}.
+\end{equation}
+In particular, $G_t^{\rm cert}\ne\emptyset$ certifies that $D_t$ is nonconvex, and $|G_t^{\rm cert}|$ lower-bounds the true convexity-gap area.
+\item \textit{Connected-component lower bound:} The number of disjoint connected components of $D_t^{\rm out}$ that intersect $D_t^{\rm in}$ is a valid lower bound on the number of connected components of $D_t$.
+\item \textit{Interior-hole certification:} If a simple closed curve $\Gamma\subset D_t^{\rm in}$ encloses a point $q\notin D_t^{\rm out}$, then $D_t$ contains an interior hole surrounding $q$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Every point in $\underline{D}_{ts}$ is verified against the original slot-$t$ constraints for state $s\in V_t\subseteq S_t^{\rm joint}$, so $D_t^{\rm in}\subseteq D_t$. Conversely, take any $\xi_t\in D_t$. Then $\xi_t\in\Xi_0$. If $\phi(\xi_t)\ge\theta$, Proposition~\ref{prop:bigm} would yield a feasible solution to the threshold search problem, contradicting proven infeasibility. Thus $\phi(\xi_t)<\theta\le\eta$, which implies there exists some $s\in V_t$ with $\nu_{si}^{\rm T}\xi_t - c_{si} < \eta$ for all $i\in\Omega_s^{\rm hs}$. Hence $\xi_t\in D_t^{\rm out}$.
+
+(2) Monotonicity of the convex hull operator together with (1) gives $H_t^{\rm in}\subseteq \operatorname{conv}(D_t)\subseteq H_t^{\rm out}$. Taking set differences against the reversed inclusions $D_t^{\rm out}\supseteq D_t\supseteq D_t^{\rm in}$ immediately yields $H_t^{\rm in}\setminus D_t^{\rm out} \subseteq \operatorname{conv}(D_t)\setminus D_t \subseteq H_t^{\rm out}\setminus D_t^{\rm in}$. A nonempty subset certifies strict nonconvexity, and monotonicity of planar Lebesgue measure gives $|G_t^{\rm cert}|\le |\operatorname{conv}(D_t)\setminus D_t|$.
+
+(3) Let $O_1,\ldots,O_m$ be the distinct connected components of $D_t^{\rm out}$ satisfying $O_k\cap D_t^{\rm in}\ne\emptyset$. Since $D_t^{\rm in}\subseteq D_t\subseteq D_t^{\rm out}$, each $O_k\cap D_t$ is nonempty, and no connected component of $D_t$ can intersect two distinct $O_j, O_k$ because its image inside $D_t^{\rm out}$ must remain connected. Therefore $D_t$ has at least $m$ connected components.
+
+(4) Since $\Gamma\subset D_t^{\rm in}\subseteq D_t$, the simple closed curve $\Gamma$ lies entirely inside $D_t$. By the Jordan curve theorem, $\mathbb{R}^2\setminus\Gamma$ splits into a bounded interior component $\mathrm{int}(\Gamma)$ and an unbounded exterior component. Since $q\in\mathrm{int}(\Gamma)$ and $q\notin D_t^{\rm out}\supseteq D_t$, we have $q\in\mathrm{int}(\Gamma)\setminus D_t$. Thus $D_t$ is not simply connected and possesses an interior hole enclosing $q$.
+\end{proof}
+
+\begin{remark}
+Whenever the fixed-threshold search stops without proving infeasibility (e.g., due to solver time limits, duplicate states, or unverified candidates), the global outer enclosure defaults to $D_t^{\rm out}=\Xi_0$. The union of per-state dual envelopes $\bigcup_{s\in V_t}\overline{D}_{ts}$ encloses only visited states $V_t$ and must never be treated as a global outer enclosure.
+\end{remark}
+
+% ==============================================================================
+% APPENDIX C: MINIMUM-COVER PROOFS
+% ==============================================================================
+\section{Minimum-Cover Representation: Proofs}
+\label{app:cover}
+
+\subsection{Exactness of the Continuous Cell-Omission Slack Variable}
+\begin{proposition}\label{prop:slack_exact}
+Consider the planar arrangement $\{A_a : a\in\Omega_{\rm cell}\}$ of open cells partitioning $D^{\rm in}$ under candidate library $C^{\rm lib}=\{C_j:j\in J\}$, with cover index sets $J_a=\{j\in J:\mathrm{int}(A_a)\subseteq C_j\}$ and normalized area weights $w_a=|A_a|/|D^{\rm in}|$. For any fixed binary selection $y\in\{0,1\}^{|J|}$, the minimum feasible value of $\sum_{a\in\Omega_{\rm cell}} w_a e_a$ subject to $\sum_{j\in J_a} y_j + e_a \ge 1$ and $e_a\in[0,1]$ equals the exact relative uncovered area
+\begin{equation}
+\frac{\big|D^{\rm in}\setminus \bigcup_{j:y_j=1} C_j\big|}{|D^{\rm in}|}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For each open cell $A_a$, by definition of the planar arrangement, either $\mathrm{int}(A_a)\subseteq \bigcup_{j:y_j=1} C_j$ (when $\sum_{j\in J_a} y_j \ge 1$) or $\mathrm{int}(A_a)\cap \bigcup_{j:y_j=1} C_j = \emptyset$ (when $\sum_{j\in J_a} y_j = 0$). In the covered case, the minimal feasible $e_a\in[0,1]$ is $e_a^\star = 0$; in the uncovered case, the constraint forces $e_a\ge 1$, so the minimal feasible value is $e_a^\star = 1$. Thus the optimal continuous slack $e_a^\star$ automatically attains binary values $\{0,1\}$ without requiring integrality constraints on $e_a$. Because all cell boundaries $\partial A_a$ consist of finitely many line segments and have zero planar Lebesgue measure,
+\begin{equation}
+\sum_{a\in\Omega_{\rm cell}} w_a e_a^\star
+= \frac{1}{|D^{\rm in}|} \sum_{a:\,\sum_{j\in J_a} y_j = 0} |A_a|
+= \frac{\big|D^{\rm in}\setminus \bigcup_{j:y_j=1} C_j\big|}{|D^{\rm in}|}.
+\end{equation}
+This completes the proof.
+\end{proof}
+
+\subsection{Cardinality Dominance of Overlapping Over Disjoint Covers}
+\begin{proposition}\label{prop:overlap_dom}
+Over any fixed candidate library $C^{\rm lib}$ and identical coverage, area-loss, protected-cell, component-retention, and extremum-preservation constraints, let $m_{\rm ov}^\star$ and $m_{\rm disj}^\star$ denote the optimal piece counts of the overlapping cover MILP and its mutually disjoint counterpart (which additionally enforces $\sum_{j\in J_a} y_j \le 1$ for all $a\in\Omega_{\rm cell}$). Then $m_{\rm ov}^\star \le m_{\rm disj}^\star$.
+\end{proposition}
+
+\begin{proof}
+Every feasible binary solution $y$ to the mutually disjoint formulation satisfies $\sum_{j\in J_a} y_j \le 1$ in addition to every constraint of the overlapping formulation. Thus the feasible set of the disjoint problem is a subset of the feasible set of the overlapping problem: $\mathcal{F}_{\rm disj}\subseteq\mathcal{F}_{\rm ov}$. Minimizing the identical objective $m=\sum_{j\in J} y_j$ over a larger feasible set cannot increase the optimal value, hence $m_{\rm ov}^\star \le m_{\rm disj}^\star$. Strict inequality holds whenever overlapping candidate pieces cover boundary regions that would otherwise require partitioning into multiple smaller disjoint pieces.
+\end{proof}
+
+% ==============================================================================
+% APPENDIX D: CASE-STUDY DATA AND FIGURE INDEX
+% ==============================================================================
+\section{Case-Study Parameters and Supplementary Figure Index}
+\label{app:data_index}
+
+All numerical experiments in the main manuscript use a modified IEEE 123-bus three-phase unbalanced feeder over a 24-hour horizon ($\Delta t=1$~h) with a 5~MVA PCC at bus~150. Capacity constraints are approximated by an inscribed regular 16-gon in numerical solves. Table~\ref{tab:app_repo} summarizes the machine-readable parameter files and complete 24-hour/stress-variant figure atlases archived in the GitHub repository.
+
+\begin{table}[!t]
+\caption{Summary of Archived Case Data and Supplementary Figures}
+\label{tab:app_repo}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.34\columnwidth}p{0.62\columnwidth}@{}}
+\toprule
+Path & Contents \\
+\midrule
+\texttt{data/case.json} & Base IEEE 123-bus network and device setup. \\
+\texttt{data/hourly\_source\_load.json} & 24-h base load and PV availability profiles. \\
+\texttt{data/main\_device\_parameters\_dispatchable\_q.json} & Main-case PV, ESS, FL, OLTC, and shunt ratings. \\
+\texttt{data/main\_gas\_turbines\_3units.json} & Parameters of the three dispatchable GTs. \\
+\texttt{data/pressure\_main\_*.json} & Configuration overrides for dent, split, and hole stress variants. \\
+\texttt{data/table01\_stage2.csv}, \texttt{table02\_stage3.csv} & Raw benchmark metrics for Tables~I and II. \\
+\texttt{data/IEEE123\_device\_parameters.md} & Formatted human-readable parameter tables. \\
+\texttt{figures/manuscript\_figures/} & All 13 PDF figures used in the main manuscript. \\
+\texttt{figures/main\_case\_24h/} & Complete 24-h device schedules, PCC regions, ESS SOC, and lossless/lossy cover atlases. \\
+\texttt{figures/stress\_dent\_24h/} & Complete 24-h atlas and sensitivity grids for the dent stress variant. \\
+\texttt{figures/stress\_split\_24h/} & Complete 24-h atlas and sensitivity grids for the split stress variant. \\
+\texttt{figures/stress\_hole\_24h/} & Complete 24-h atlas and sensitivity grids for the hole stress variant. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

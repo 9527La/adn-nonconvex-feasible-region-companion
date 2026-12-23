@@ -1,0 +1,64 @@
+{
+  "case_id": "ieee123-pq-24h-v3",
+  "data_status": "synthetic study inputs on the unmodified public IEEE 123 OpenDSS base; not metered or author reproduction data",
+  "time_step_hours": 1,
+  "voltage_pu_min": 0.95,
+  "voltage_pu_max": 1.05,
+  "pcc_bus": "150",
+  "pcc_rating_kva": 5000,
+  "capacity_polygon_sides": 16,
+  "sensitivity_step_kw_or_kvar": 2,
+  "regulator_design_halfwidth_taps": 4,
+  "regulator_max_step_per_period": 2,
+  "regulator_action_limit": 10,
+  "native_load_peak_factor": 0.64,
+  "continuous_pv": [
+    {"id":"PVC01","bus":"18","phases":[1,2,3],"p_kw":120,"s_kva":132},
+    {"id":"PVC02","bus":"35","phases":[1,2,3],"p_kw":150,"s_kva":165},
+    {"id":"PVC03","bus":"51","phases":[1,2,3],"p_kw":180,"s_kva":198},
+    {"id":"PVC04","bus":"65","phases":[1,2,3],"p_kw":150,"s_kva":165},
+    {"id":"PVC05","bus":"76","phases":[1,2,3],"p_kw":240,"s_kva":264},
+    {"id":"PVC06","bus":"95","phases":[1,2,3],"p_kw":180,"s_kva":198},
+    {"id":"PVC07","bus":"105","phases":[1,2,3],"p_kw":150,"s_kva":165},
+    {"id":"PVC08","bus":"108","phases":[1,2,3],"p_kw":180,"s_kva":198}
+  ],
+  "discrete_pv": [
+    {"id":"PVD01","bus":"25","phases":[1,2,3],"p_kw":120,"s_kva":132},
+    {"id":"PVD02","bus":"47","phases":[1,2,3],"p_kw":150,"s_kva":165},
+    {"id":"PVD03","bus":"60","phases":[1,2,3],"p_kw":180,"s_kva":198},
+    {"id":"PVD04","bus":"72","phases":[1,2,3],"p_kw":120,"s_kva":132},
+    {"id":"PVD05","bus":"83","phases":[1,2,3],"p_kw":150,"s_kva":165},
+    {"id":"PVD06","bus":"88","phases":[1],"p_kw":30,"s_kva":33},
+    {"id":"PVD07","bus":"90","phases":[2],"p_kw":30,"s_kva":33},
+    {"id":"PVD08","bus":"92","phases":[3],"p_kw":30,"s_kva":33}
+  ],
+  "discrete_pv_fractions": [0, 0.5, 1],
+  "shunts": [
+    {"id":"CB83","dss_name":"c83","bus":"83","phases":[1,2,3],"q_levels_kvar_per_phase":[0,100,200],"initial_level":1,"max_step":1,"action_limit":6},
+    {"id":"CB88","dss_name":"c88a","bus":"88","phases":[1],"q_levels_kvar_per_phase":[0,25,50],"initial_level":1,"max_step":1,"action_limit":6},
+    {"id":"CB90","dss_name":"c90b","bus":"90","phases":[2],"q_levels_kvar_per_phase":[0,25,50],"initial_level":1,"max_step":1,"action_limit":6},
+    {"id":"CB92","dss_name":"c92c","bus":"92","phases":[3],"q_levels_kvar_per_phase":[0,25,50],"initial_level":1,"max_step":1,"action_limit":6}
+  ],
+  "storage": [
+    {"id":"ESS01","bus":"18","phases":[1,2,3],"p_ch_kw":150,"p_dis_kw":150,"s_kva":165,"e_kwh":600},
+    {"id":"ESS02","bus":"47","phases":[1,2,3],"p_ch_kw":120,"p_dis_kw":120,"s_kva":132,"e_kwh":480},
+    {"id":"ESS03","bus":"60","phases":[1,2,3],"p_ch_kw":150,"p_dis_kw":150,"s_kva":165,"e_kwh":600},
+    {"id":"ESS04","bus":"76","phases":[1,2,3],"p_ch_kw":180,"p_dis_kw":180,"s_kva":198,"e_kwh":720},
+    {"id":"ESS05","bus":"95","phases":[1,2,3],"p_ch_kw":120,"p_dis_kw":120,"s_kva":132,"e_kwh":480},
+    {"id":"ESS06","bus":"108","phases":[1,2,3],"p_ch_kw":150,"p_dis_kw":150,"s_kva":165,"e_kwh":600}
+  ],
+  "storage_defaults": {"eta_ch":0.95,"eta_dis":0.95,"soc_min":0.1,"soc_max":0.9,"soc_initial":0.5},
+  "switched_loads": [
+    {"id":"FL01","bus":"25","phases":[1,2,3],"p_kw":60,"q_kvar":18},
+    {"id":"FL02","bus":"51","phases":[1,2,3],"p_kw":75,"q_kvar":22.5},
+    {"id":"FL03","bus":"65","phases":[1,2,3],"p_kw":60,"q_kvar":18},
+    {"id":"FL04","bus":"83","phases":[1,2,3],"p_kw":90,"q_kvar":27},
+    {"id":"FL05","bus":"100","phases":[1,2,3],"p_kw":60,"q_kvar":18},
+    {"id":"FL06","bus":"105","phases":[1,2,3],"p_kw":75,"q_kvar":22.5},
+    {"id":"FL07","bus":"150r","phases":[1,2,3],"p_kw":2100,"q_kvar":420,"window_start_step":3,"window_end_step":6,"required_on_steps":2}
+  ],
+  "switched_load_defaults": {"initial_on":0,"window_start_step":8,"window_end_step":22,"required_on_steps":4,"min_on_steps":2},
+  "nonconvex_witness": {"step":4,"switch_load_id":"FL07"},
+  "load_scale": [0.72,0.69,0.66,0.65,0.65,0.68,0.73,0.80,0.84,0.85,0.84,0.83,0.82,0.81,0.82,0.85,0.90,0.96,1.00,0.98,0.94,0.89,0.82,0.76],
+  "pv_availability": [0,0,0,0,0,0,0.03,0.13,0.32,0.54,0.73,0.89,0.97,1.00,0.92,0.77,0.56,0.34,0.13,0.02,0,0,0,0]
+}

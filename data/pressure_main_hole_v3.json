@@ -1,0 +1,113 @@
+{
+  "base_case": "ieee123-pq-24h-v3-absolute-pv2x-ess1to1-gt3",
+  "case_id": "ieee123-pq-24h-v3-absolute-pv2x-ess1to1-gt3-pressure-hole-v3",
+  "devices": {
+    "ESS01": {
+      "p_ch_kw": 56.15,
+      "p_dis_kw": 56.15,
+      "e_kwh": 224.6,
+      "s_kva": 61.765,
+      "q_limit_kvar": 9.8824
+    },
+    "ESS02": {
+      "p_ch_kw": 600,
+      "p_dis_kw": 600,
+      "s_kva": 600,
+      "e_kwh": 7200,
+      "q_limit_kvar": 600
+    },
+    "ESS03": {
+      "p_ch_kw": 56.15,
+      "p_dis_kw": 56.15,
+      "e_kwh": 224.6,
+      "s_kva": 61.765,
+      "q_limit_kvar": 9.8824
+    },
+    "ESS04": {
+      "p_ch_kw": 67.35,
+      "p_dis_kw": 67.35,
+      "e_kwh": 269.4,
+      "s_kva": 74.085,
+      "q_limit_kvar": 11.8536
+    },
+    "ESS05": {
+      "p_ch_kw": 44.9,
+      "p_dis_kw": 44.9,
+      "e_kwh": 179.6,
+      "s_kva": 49.39,
+      "q_limit_kvar": 7.9024
+    },
+    "ESS06": {
+      "p_ch_kw": 56.15,
+      "p_dis_kw": 56.15,
+      "e_kwh": 224.6,
+      "s_kva": 61.765,
+      "q_limit_kvar": 9.8824
+    },
+    "PVC01": {
+      "p_kw": 21.76,
+      "s_kva": 23.8,
+      "q_limit_kvar": 3.094
+    },
+    "PVC02": {
+      "p_kw": 27.2,
+      "s_kva": 29.58,
+      "q_limit_kvar": 3.8454
+    },
+    "PVC03": {
+      "p_kw": 32.3,
+      "s_kva": 35.7,
+      "q_limit_kvar": 4.641
+    },
+    "PVC04": {
+      "p_kw": 27.2,
+      "s_kva": 29.58,
+      "q_limit_kvar": 3.8454
+    },
+    "PVC05": {
+      "p_kw": 43.18,
+      "s_kva": 47.6,
+      "q_limit_kvar": 6.188
+    },
+    "PVC06": {
+      "p_kw": 32.3,
+      "s_kva": 35.7,
+      "q_limit_kvar": 4.641
+    },
+    "PVC07": {
+      "p_kw": 27.2,
+      "s_kva": 29.58,
+      "q_limit_kvar": 3.8454
+    },
+    "PVC08": {
+      "p_kw": 32.3,
+      "s_kva": 35.7,
+      "q_limit_kvar": 4.641
+    },
+    "GT01": {
+      "q_limit_kvar": 10,
+      "ramp_up_kw_per_h": 45,
+      "ramp_down_kw_per_h": 45
+    },
+    "GT02": {
+      "q_limit_kvar": 10,
+      "ramp_up_kw_per_h": 45,
+      "ramp_down_kw_per_h": 45
+    },
+    "GT03": {
+      "q_limit_kvar": 10,
+      "ramp_up_kw_per_h": 45,
+      "ramp_down_kw_per_h": 45
+    },
+    "PVD01": {
+      "p_kw": 622,
+      "s_kva": 1250,
+      "fixed_q_over_p": 1.48
+    },
+    "PVD02": {
+      "p_kw": 622,
+      "s_kva": 1250,
+      "fixed_q_over_p": -1.48
+    }
+  }
+}

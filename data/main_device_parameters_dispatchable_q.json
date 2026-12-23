@@ -1,0 +1,27 @@
+{
+  "case_id": "ieee123-pq-24h-v3-absolute-dispatchable-q",
+  "devices": {
+    "PVC01": {"p_kw": 64, "s_kva": 70, "q_limit_kvar": 9.1},
+    "PVC02": {"p_kw": 80, "s_kva": 87, "q_limit_kvar": 11.31},
+    "PVC03": {"p_kw": 95, "s_kva": 105, "q_limit_kvar": 13.65},
+    "PVC04": {"p_kw": 80, "s_kva": 87, "q_limit_kvar": 11.31},
+    "PVC05": {"p_kw": 127, "s_kva": 140, "q_limit_kvar": 18.2},
+    "PVC06": {"p_kw": 95, "s_kva": 105, "q_limit_kvar": 13.65},
+    "PVC07": {"p_kw": 80, "s_kva": 87, "q_limit_kvar": 11.31},
+    "PVC08": {"p_kw": 95, "s_kva": 105, "q_limit_kvar": 13.65},
+    "PVD03": {"q_limit_kvar": 25.74},
+    "PVD04": {"q_limit_kvar": 17.16},
+    "PVD05": {"q_limit_kvar": 21.45},
+    "PVD06": {"q_limit_kvar": 4.29},
+    "PVD07": {"q_limit_kvar": 4.29},
+    "PVD08": {"q_limit_kvar": 4.29},
+    "ESS01": {"q_limit_kvar": 26.4},
+    "ESS02": {"q_limit_kvar": 21.12},
+    "ESS03": {"q_limit_kvar": 26.4},
+    "ESS04": {"q_limit_kvar": 31.68},
+    "ESS05": {"q_limit_kvar": 21.12},
+    "ESS06": {"q_limit_kvar": 26.4},
+    "PVD01": {"p_kw": 1100, "s_kva": 1287, "p_level_fractions": [0, 1]},
+    "PVD02": {"p_kw": 900, "s_kva": 1053, "p_level_fractions": [0, 1]}
+  }
+}

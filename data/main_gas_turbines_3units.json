@@ -1,0 +1,72 @@
+{
+  "case_id": "ieee123-pq-24h-v3-absolute-pv2x-ess1to1-gt3",
+  "base_variant": "ieee123-pq-24h-v3-absolute-pv2x-ess1to1",
+  "gas_turbines": [
+    {
+      "id": "GT01",
+      "bus": "47",
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "p_min_kw": 120,
+      "p_max_kw": 350,
+      "s_kva": 400,
+      "q_limit_kvar": 140,
+      "ramp_up_kw_per_h": 125,
+      "ramp_down_kw_per_h": 125,
+      "startup_max_kw": 160,
+      "shutdown_max_kw": 160,
+      "min_up_steps": 2,
+      "min_down_steps": 2,
+      "initial_on": 0,
+      "initial_p_kw": 0,
+      "initial_state_steps": 2
+    },
+    {
+      "id": "GT02",
+      "bus": "18",
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "p_min_kw": 120,
+      "p_max_kw": 350,
+      "s_kva": 400,
+      "q_limit_kvar": 140,
+      "ramp_up_kw_per_h": 125,
+      "ramp_down_kw_per_h": 125,
+      "startup_max_kw": 160,
+      "shutdown_max_kw": 160,
+      "min_up_steps": 2,
+      "min_down_steps": 2,
+      "initial_on": 0,
+      "initial_p_kw": 0,
+      "initial_state_steps": 2
+    },
+    {
+      "id": "GT03",
+      "bus": "76",
+      "phases": [
+        1,
+        2,
+        3
+      ],
+      "p_min_kw": 120,
+      "p_max_kw": 350,
+      "s_kva": 400,
+      "q_limit_kvar": 140,
+      "ramp_up_kw_per_h": 125,
+      "ramp_down_kw_per_h": 125,
+      "startup_max_kw": 160,
+      "shutdown_max_kw": 160,
+      "min_up_steps": 2,
+      "min_down_steps": 2,
+      "initial_on": 0,
+      "initial_p_kw": 0,
+      "initial_state_steps": 2
+    }
+  ]
+}

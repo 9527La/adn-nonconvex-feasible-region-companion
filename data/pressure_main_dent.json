@@ -1,0 +1,10 @@
+{
+  "base_case": "ieee123-pq-24h-v3-absolute-pv2x-ess1to1-gt3",
+  "case_id": "ieee123-pq-24h-v3-absolute-pv2x-ess1to1-gt3-pressure-dent",
+  "devices": {
+    "PVD02": {
+      "p_kw": 1746,
+      "s_kva": 2042.82
+    }
+  }
+}
